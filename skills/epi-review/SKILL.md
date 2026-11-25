@@ -1,11 +1,13 @@
 ---
 name: epi-review
 description: >-
-  Run a read-only, evidence-only adversarial audit of epidemiological cohorts, statistical
-  analyses, data pipelines, or figures across spec conformance, methodological bias,
-  data/code correctness, and anti-bloat lenses. Use when invoked via /epi-review, routed
-  by /epi-mode, or when an epi-profile.md is active; otherwise defer to code-review if
-  installed.
+  Run a read-only, evidence-only adversarial audit of existing cohort definitions, data
+  pipelines, statistical analysis scripts, model outputs, or figures for spec conformance,
+  epidemiological/statistical bias, silent data bugs, disclosure leaks, and code bloat.
+  Automatically activate when the user asks to review, audit, critique, or stress-test
+  existing analytical work ("is this right?", "find bugs or bias in this script"). Not for
+  building, running analyses, or fixing code; use the matching specialist when changes are
+  wanted.
 ---
 
 # Epi Review (Evidence-Only Adversarial Audit)
@@ -24,13 +26,13 @@ Run [bootstrap.md](../../references/bootstrap.md), then read [principles.md](../
 
 ## Phase 2: Execution Mode
 
-Check `## Sub-Agent & Adversarial Review Preferences` (or explicit user request):
+Check `subagent_mode` under `## Sub-Agent & Adversarial Review Preferences` (or explicit user request):
 - **Economical Mode (default):**
   - For small scopes (≤ 2 files), run active lenses sequentially in-thread.
-  - For larger scopes, fan out 1 worker per active lens using `invoke_subagent` (`TypeName: "self"`, `Model: "inherit"`, brief explicitly stating: *"Read-only against project files; scratch repro scripts allowed only in `<Artifact Directory Path>/scratch/`; inherit sensitivity mode `<mode>` and receive code/approved aggregates only"*). If `invoke_subagent` is unavailable (e.g. inside a swarm worker), fall back to sequential execution.
+  - For larger scopes, fan out 1 read-only worker per active lens using the host's same-model sub-agent tool (e.g. `invoke_subagent` with `TypeName: "self"`, `Model: "inherit"`, brief stating: *"Read-only against project files; scratch repro scripts allowed only in `<Artifact Directory Path>/scratch/`; inherit Sensitive Mode `<status>` and receive code/approved aggregates only"*). If sub-agent spawning is unavailable, fall back to sequential execution.
 - **Multi-Model Adversarial Mode** (when configured in profile or user requests a specific reviewer model):
   1. Verify `review_model` is live via `swarm(action="models", all=true)` — never pass an unverified slug.
-  2. Spawn read-only reviewer worker(s) with `swarm(action="add", model="<verified-slug>", workspace="inherit", brief=...)`, passing exact file paths, active profile chain, sensitivity mode (code/approved aggregates only), and active lens briefs.
+  2. Spawn read-only reviewer worker(s) with `swarm(action="add", model="<verified-slug>", workspace="inherit", brief=...)`, passing exact file paths, active profile chain, Sensitive Mode status (code/approved aggregates only when active), and active lens briefs.
   3. Wait via `swarm_wait`, independently verify every reported finding against actual files or scratch repro runs, drop unverified claims, and `swarm(action="kill", ...)` reviewer workers cleanly before finishing.
 
 ## Phase 3: The Four Standardised Lenses
@@ -38,9 +40,9 @@ Check `## Sub-Agent & Adversarial Review Preferences` (or explicit user request)
 Every finding MUST cite exact `file:line`, concrete trigger/mechanism (or scratch synthetic repro command/output), and real impact. Drop unproven hypotheses and cosmetic style nits.
 
 - **`spec` (Spec Conformance — run first):** Map every `ELIG-xx` rule, window inequality, exit/censoring rule, and glossary term in `cohort-spec.md`/`analysis-spec.md` to its exact code location and boundary test case. Report any unmapped or mismatched rule as `Major` (or `Blocker` if it alters the cohort/estimand).
-- **`method` (Methodological & Epidemiological Adversary):** Audit time-zero/immortal time, delayed entry, prevalent-user/lookback symmetry, competing risks (1-KM vs CIF, Fine-Gray vs cause-specific), post-baseline conditioning vs g-methods, CV/imputation leakage, MI/survey pitfalls, Table 2 fallacy, denominator/attrition parity, and every rule in `## Study-Specific Rules & Checks`.
-- **`data` (Code & Data-Correctness Adversary):** Audit join cardinality/unmatched rows, off-by-one date bounds, UTC `as.Date(POSIXct)` shifts, date origins, leading-zero coercion, `haven` labels, parallel RNG seeds, swallowed warnings, silent `NA` drops, hardcoded paths, and disclosure-control leaks (raw records, primary/secondary small cells).
-- **`bloat` (Anti-Bloat & Consistency Lens):** Flag 7-Rung Ladder violations (`principles.md` §2), unneeded dependencies, one-caller pass-through wrappers, duplicated recoding logic that should be a declarative table, dead scripts, and glossary/contract drift.
+- **`method` (Methodological & Epidemiological Adversary):** Audit time-zero/immortal time, delayed entry, prevalent-user/lookback symmetry, competing risks (1-KM vs CIF, Fine-Gray vs cause-specific), post-baseline conditioning vs g-methods, CV/imputation leakage, MI/survey/meta-analysis pitfalls, Table 2 fallacy, grouping-vs-predictor errors, denominator/attrition parity, and every rule in `## Study-Specific Rules & Checks`.
+- **`data` (Code & Data-Correctness Adversary):** Audit join cardinality/unmatched rows, off-by-one date bounds, UTC `as.Date(POSIXct)` shifts, date origins, leading-zero coercion, `haven` labels, parallel RNG seeds, swallowed warnings, silent `NA` drops, hardcoded paths, hard-coded credentials/DB passwords/tokens, and disclosure-control leaks (when configured).
+- **`bloat` (Anti-Bloat & Consistency Lens):** Flag 7-Rung Ladder violations (`principles.md` §2), unneeded dependencies, one-caller pass-through wrappers (confirming what any wrapper/validation protects before proposing deletion), duplicated recoding logic that should be a declarative table, dead scripts, and glossary/contract drift.
 
 ## Phase 4: Verification Audit & Report
 

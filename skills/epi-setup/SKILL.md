@@ -1,46 +1,49 @@
 ---
 name: epi-setup
 description: >-
-  Configure and manage portable study profiles for epi-stack (design, data source, coding
-  jurisdiction, reporting guideline, glossary, visual style, disclosure rules, and review
-  models). Use for /epi-setup, onboarding a new study, or switching between study profiles.
+  Configure, switch, clone, or export study profiles for epi-stack, including study design,
+  data source, coding system (e.g. ICD-10-AM/PBS, ICD-10-CM/RxNorm, SNOMED), variable
+  glossary with reference levels and plot colours, review models, and optional sensitive-data
+  mode. Automatically activate when the user asks to configure epi-stack for a study/project,
+  switch or manage study profiles, define a study glossary, or enable/disable sensitive data
+  mode.
 ---
 
 # Epi Setup (Plug-and-Play Study Customiser)
 
 Create, switch, or update portable study profiles outside the plugin directory (`~/.gemini/config/epi-stack/` or `<workspace>/.agents/epi-profile.md`) so plugin updates never overwrite user studies and `profiles/default-profile.md` stays neutral.
 
-## Step 1: Resolve Mode & Safety Gate
+## Step 1: Resolve Mode & Safety Check
 
-First check if the user passed a study-management subcommand:
-- **`list`**: List `~/.gemini/config/epi-stack/user-profile.md`, all `~/.gemini/config/epi-stack/studies/*.md`, and `<workspace>/.agents/epi-profile.md` (if a workspace is active), showing each profile's `design`, `data_source`, and `extends`. Stop after listing.
-- **`use <slug>`**: Write `<workspace>/.agents/epi-profile.md` starting with `extends: <slug>` (preserving any existing workspace glossary/overrides).
+First check if the user asked for a study-management action:
+- **`list`**: List `~/.gemini/config/epi-stack/user-profile.md`, all `~/.gemini/config/epi-stack/studies/*.md`, and `<workspace>/.agents/epi-profile.md` (if a workspace is active), showing each profile's `design`, `data_source`, `sensitive_mode`, and `extends`. Stop after listing.
+- **`use <slug>`**: Verify `~/.gemini/config/epi-stack/studies/<slug>.md` exists (if missing, offer `clone` or interactive setup). Write `<workspace>/.agents/epi-profile.md` starting with `extends: <slug>` (preserving any existing workspace glossary/overrides).
 - **`clone <slug> <new>`**: Copy `~/.gemini/config/epi-stack/studies/<slug>.md` to `studies/<new>.md` and open for edits.
 - **`export`**: Copy the resolved study profile (excluding personal paths/model pins) to `<workspace>/.agents/epi-profile.md` for co-authors.
-- **`quick`**: After resolving sensitivity below, infer language/runner markers from user-permitted top-level workspace files and write `<workspace>/.agents/epi-profile.md` with zero extra questions.
+- **`quick`**: Run the safety check below first (honouring `ask-before-access` if already set). Inspect top-level filenames only (never file contents) to infer language/runner markers, and write `<workspace>/.agents/epi-profile.md` with no further setup questions.
 
-**Before listing any workspace directory:** run the Data Sensitivity Gate in [bootstrap.md](../../references/bootstrap.md) §2. In sensitive mode, do NOT enumerate a mixed or protected project root; inspect only a user-named code-only directory or ask the user for their stack directly.
-
-If configuring multi-model adversarial review, call `swarm(action="models", all=true)` to list live entitled Antigravity slugs. Never write an unverified model slug.
+**Safety check before listing workspace filenames:** Run [bootstrap.md](../../references/bootstrap.md) §2. If `sensitive_mode` is active (or the user mentions confidential/protected records), do NOT enumerate a mixed or protected project root; inspect only a user-named code-only directory or ask the user for their stack directly.
 
 ## Step 2: Two-Round Setup Interview (Interactive Mode)
 
-Use `ask_question` for discrete choices and brief follow-ups for study specifics.
+Use `ask_question` for discrete choices and brief follow-ups for study specifics. Default `subagent_mode` silently to `economical` unless the user asks to configure multi-model review (if they do, call `swarm(action="models", all=true)` *after* they request it and never write an unverified model slug).
 
-**Round 1 — Scope, Orthogonal Design Knobs & Governance:**
+**Round 1 — Scope, Orthogonal Design Knobs & Optional Safeguards:**
 1. **Profile destination:**
    - Workspace study profile (`<workspace>/.agents/epi-profile.md` — recommended for a project/paper; optionally `extends: <slug>`)
    - Named reusable study profile (`~/.gemini/config/epi-stack/studies/<slug>.md`)
    - Global user default (`~/.gemini/config/epi-stack/user-profile.md`)
 2. **Study Design (`design`):** `observational-cohort` | `target-trial` | `clinical-prediction` | `case-control` | `sccs-case-crossover` | `descriptive-surveillance` | `environmental-spatial` | `rct-secondary` | `custom`
 3. **Data Source (`data_source`):** `ehr` | `claims-admin` | `registry` | `trial` | `survey` | `omics` | `linked` | `custom`
-4. **Sensitivity & Review Mode:**
-   - Sensitivity default: `ask-before-access` (Recommended) or `always-sensitive` (`public-non-sensitive` offered **only** for a workspace profile scoped to named public inputs).
-   - Sub-agent review mode: `economical` (`invoke_subagent`, `Model: "inherit"`) or `multi-model` (`swarm` with a verified slug from Step 1).
+4. **Optional Sensitive Data Mode (`sensitive_mode`):**
+   - `off` *(Recommended default for public, synthetic, or already-cleared data — zero gate prompts)*
+   - `ask-before-access` *(Opt-in: asks Yes/No once per chat before touching data, outputs, or folders)*
+   - `always-sensitive` *(Opt-in: enforces `references/sensitive-mode.md` automatically on every data task)*
 
-**Round 2 — Jurisdiction, Stack, Glossary & Visual Style:**
-- Confirm `coding_jurisdiction`, `reporting_guideline` (free text, e.g. `STROBE`, `RECORD-PE`, `TARGET`, `TRIPOD+AI`, `CONSORT`), `protocol_sap_path`, `disclosure_rule`, `locale`, and language/runner stack.
-- Capture key **Ubiquitous Language** entries (identifier, type/units, ref level/plot colour, operational definition) and target journal house style.
+**Round 2 — Jurisdiction, Safeguard Details, Stack, Glossary & Visual Style:**
+- Confirm `coding_jurisdiction`, `reporting_guideline` (free text, e.g. `STROBE`, `RECORD-PE`, `TARGET`, `TRIPOD+AI`, `CONSORT`), `protocol_sap_path`, `locale`, and `languages`/runner stack.
+- If `sensitive_mode` is `ask-before-access` or `always-sensitive`, capture `protected_paths` and `disclosure_rule` (threshold, rounding, secondary suppression, custodian).
+- Capture key `## Ubiquitous Language` entries (identifier, type/units, ref level/plot colour, operational definition) and target journal house style.
 
 ## Step 3: Write Profile with Auto-Populated Study-Specific Rules
 
@@ -58,7 +61,9 @@ Copy the exact headings of [default-profile.md](../../profiles/default-profile.m
 | `survey` | Strata/PSU/FPC design-based variance; subsetting via survey design object (never pre-filtering rows). |
 | `omics` | Multiple-testing control (FDR/Bonferroni); population stratification / batch-effect checks; MR instrument assumptions if causal. |
 | `ICD-10-AM/ACHI/PBS/MBS` | Preserve leading zeros; track ICD-10-AM/ACHI edition & PBS item-code changes; note PBS pre-Apr-2012 under-co-payment & inpatient/private gaps. |
+| `ICD-10-CM/NDC/RxNorm` | Preserve leading zeros in NDC/ICD-9 (`"038"`); guard Oct-2015 ICD-9→10 transition; verify days-supply & negative/zero fills in claims. |
+| `SNOMED/dm+d` | Track SNOMED CT release/refset version and inactive concepts; map dm+d VMP/AMP/VTM hierarchy consistently across primary/secondary care. |
 
 ## Step 4: Verify & Hand Back
 
-Read back the written profile to confirm valid headings, no unverified model slugs, and intact `profiles/default-profile.md`. Report the clickable `file://` link, active inheritance chain, sensitivity/disclosure settings, and how to switch studies with `/epi-setup use <slug>`.
+Read back the written profile to confirm valid headings, no unverified model slugs, and intact `profiles/default-profile.md`. Report the clickable `file://` link, active inheritance chain, `sensitive_mode` status, and how to switch studies (`use <slug>`).

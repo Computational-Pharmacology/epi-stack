@@ -1,6 +1,6 @@
 # Epi Stack Output Contracts
 
-Compact standard structures for Full-tier tasks (Trivial-tier tasks use the one-line check in `bootstrap.md` §3). Omit inapplicable sections silently — only **Bias Guardrail Checklist** and **Verification** require explicit `N/A — <reason>` when skipped.
+Compact standard structures for Full-tier tasks (Advisory and Trivial tiers follow `bootstrap.md` §3). Omit inapplicable sections silently — only **Bias Guardrail Checklist** and **Verification** require explicit `N/A — <reason>` when skipped.
 
 ---
 
@@ -8,14 +8,14 @@ Compact standard structures for Full-tier tasks (Trivial-tier tasks use the one-
 
 ```markdown
 - **Goal:** <1–2 sentences restating the objective in your own words>
-- **Profile Chain:** `<e.g. ws -> afib-doac -> user -> default>` (`<design>`, `<data_source>`, `<guideline>`)
-- **Data Sensitivity:** `<Sensitive (RDS active) | Sensitive (standalone) | Non-sensitive | Code-only | Pending>`
+- **Profile Chain:** `<e.g. ws -> my-study -> user -> default>` (`<design>`, `<data_source>`, `<reporting_guideline>`)
+- **Sensitive Mode:** `<Off | Active (sensitive-mode.md) | Pending>`
 - **Plan:** <Smallest verifiable sequence of steps>
 ```
 
 ---
 
-## §2. Cohort & Study Design Contract (`/epi-cohort`)
+## §2. Cohort & Study Design Contract (`epi-cohort`)
 
 ### §2A. Design Specification Table
 
@@ -47,7 +47,7 @@ Invariant: `N_after = N_before - N_excluded` (distinguish person counts from epi
 
 ### §2D. Synthetic Boundary Test Matrix
 
-One synthetic case per boundary rule (full matrix for new cohort builders; targeted boundary cases for single-rule edits):
+One synthetic case per boundary rule (full matrix for new cohort builders; targeted boundary case for a single-rule edit):
 
 | Case ID | Synthetic Trajectory | Expected Disposition | Rule / Boundary Tested |
 | --- | --- | --- | --- |
@@ -60,9 +60,9 @@ One synthetic case per boundary rule (full matrix for new cohort builders; targe
 
 ---
 
-## §3. Analysis & Modeling Contract (`/epi-analysis`)
+## §3. Analysis & Modeling Contract (`epi-analysis`)
 
-- **Estimand & Design:** Task type (descriptive / causal / prediction), population, contrast, summary measure, time horizon, ICH E9(R1) intercurrent-event strategy (where applicable), dependence/clustering or survey design.
+- **Estimand & Design:** Task type (descriptive / causal / prediction / meta-analysis), population, contrast, summary measure, time horizon, ICH E9(R1) intercurrent-event strategy (where applicable), dependence/clustering or survey design.
 - **Specification & Confounding / Leakage Control:** Formula/estimator, DAG-informed adjustment set (or inside-CV pipeline for prediction), missing-data method (MI pooling/Rubin's rules or justified alternative).
 - **Primary vs. Sensitivity Table:** Clear separation of prespecified primary analysis, sensitivity analyses, and exploratory checks.
 - **Reconciliation ("Explain the Number"):** `N_analytic` & `events` vs. `N_cohort` (every dropped observation accounted for), scale & reference level verified, diagnostics reported, independent sanity/hand check.
@@ -70,12 +70,12 @@ One synthetic case per boundary rule (full matrix for new cohort builders; targe
 
 ---
 
-## §4. Visualisation Contract (`/epi-viz`)
+## §4. Visualisation Contract (`epi-viz`)
 
 - **Objective & Estimand:** Reader takeaway + exact statistic plotted.
-- **Encoding, Style & Disclosure:** Scales/baselines, uncertainty, glossary-locked group colours/order, print size & vector/raster export, `disclosure_rule` check (primary + secondary suppression, no record-level rugs/strips in sensitive mode).
+- **Encoding, Style & Disclosure:** Scales/baselines, uncertainty, glossary-locked group colours/order, print size & vector/raster export (for publication figures), `disclosure_rule` check (when threshold/rounding/custodian is configured, plus no record-level rugs/strips when Sensitive Mode is active).
 - **Number Parity Check:** Plotted N, events, estimates, and CIs reconciled against source table/model.
-- **Visual Inspection Evidence:** Rendered PNG path + vector font-embedding check + visual audit checklist result (or synthetic-fixture render note in sensitive mode).
+- **Visual Inspection Evidence:** Rendered PNG path + vector font-embedding check (for publication figures) + visual audit checklist result (or synthetic-fixture render note when Sensitive Mode is active).
 
 ---
 
@@ -84,12 +84,12 @@ One synthetic case per boundary rule (full matrix for new cohort builders; targe
 ```markdown
 ### Verification
 - **Command / Check:** `<exact command or visual/static check>`
-- **Input Scope:** `<synthetic fixture | non-sensitive data | user-designated aggregate | static diff>`
+- **Input Scope:** `<synthetic fixture | dataset | user-designated aggregate | static diff>`
 - **Observed Result:** `<exit status, pass/fail counts, warnings, reconciled counts>`
 - **Status Tags:** `<claim> [verified]` | `<assumption> [inferred]` | `<real-data check> [unverified – pending private real-data run]`
 ```
 
-**§5b. Private Run Handoff** *(include whenever real-data execution is deferred to the researcher in sensitive mode)*:
+**§5b. Private Run Handoff** *(include whenever Sensitive Data Mode defers real-data execution to the analyst)*:
 ```markdown
 ### Private Run Handoff
 - **Run:** `<exact command/script to run locally on real data>`
@@ -99,7 +99,7 @@ One synthetic case per boundary rule (full matrix for new cohort builders; targe
 
 ---
 
-## §6. Adversarial Review Findings Contract (`/epi-review`)
+## §6. Adversarial Review Findings Contract (`epi-review`)
 
 ```markdown
 ### Review Scope & Intent

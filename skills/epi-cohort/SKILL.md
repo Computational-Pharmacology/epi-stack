@@ -1,17 +1,21 @@
 ---
 name: epi-cohort
 description: >-
-  Define, specify, implement, and test epidemiological cohorts, target trial emulations,
-  phenotypes, eligibility criteria, time zero, follow-up/exit rules, and STROBE/RECORD
-  attrition tables. Use for /epi-cohort, routed by /epi-mode, or any cohort/phenotype
-  definition task.
+  Define, specify, build, or modify study populations: cohorts, target trial emulations,
+  phenotypes/case definitions, ICD/SNOMED/ATC/PBS/NDC code lists, inclusion/exclusion
+  (eligibility) criteria, index date/time zero, washout/lookback, new-user/prevalent-user
+  rules, follow-up/censoring/exit rules, and STROBE/RECORD attrition counts. Automatically
+  activate when the user creates or changes a cohort, case definition, eligibility criteria,
+  or attrition counts; for read-only audits use epi-review.
 ---
 
 # Epi Cohort (Grill -> Spec -> Boundary Tests -> Build)
 
 Eliminate silent cohort bias before writing SQL, R, Python, Stata, or SAS code.
 
-Run [bootstrap.md](../../references/bootstrap.md), then read [principles.md](../../references/principles.md) (§1, §3, §4) and [output-contracts.md](../../references/output-contracts.md) (§1, §2, §5) if not already loaded this turn.
+Run [bootstrap.md](../../references/bootstrap.md), then read [principles.md](../../references/principles.md) (§1, §2, §3, §4) and [output-contracts.md](../../references/output-contracts.md) (§1, §2, §5) if not already loaded this turn.
+
+**Single-rule edit fast path:** When modifying one rule in an existing cohort spec/builder (e.g. "add a 30-day grace period" or "change minimum age to 18"), update only that spec row, add one Decision Log row (§2E), run one targeted synthetic boundary fixture, and report the attrition delta rather than regenerating the entire spec.
 
 ## Phase 1: Read First, Then Grill Unresolved Branches
 
@@ -40,4 +44,4 @@ Scale fixtures to the scope (one synthetic trajectory per boundary rule — full
 - Encode criteria as ordered declarative rules (`ELIG-01`, `ELIG-02`, ...), never nested ad-hoc filters.
 - Assert at runtime (and ship a reusable `pointblank`/`pandera`/assertion check script): primary-key uniqueness (matching unit/clone key), explicit join cardinality + unmatched-row handling, `N_after == N_before - N_excluded`, follow-up positivity per spec, and zero post-baseline leakage.
 - Also enforce `## Study-Specific Rules & Checks` from the active profile.
-- Deliver Contract §2C (Sequential Attrition Table), §2D (Test Matrix), §2E (Decision Log), §5 (Verification Evidence Block), and — in sensitive mode — §5b (**Private Run Handoff**).
+- Deliver Contract §2C (Sequential Attrition Table), §2D (Test Matrix), §2E (Decision Log), §5 (Verification Evidence Block), and — when Sensitive Data Mode is active — §5b (**Private Run Handoff**).
