@@ -1,0 +1,10 @@
+# Local OS / editor noise
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+
+# Never commit personal user/study profiles inside the plugin repo
+profiles/user-profile.md
+profiles/*-profile.md
+!profiles/default-profile.md

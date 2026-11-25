@@ -1,0 +1,16 @@
+{
+  "name": "epi-stack",
+  "displayName": "Epi Stack",
+  "version": "1.0.0",
+  "description": "Plug-and-play, study-customisable skill set for epidemiology, cohort definition, research coding, statistical data science, publication visualisation, and evidence-only adversarial review.",
+  "author": {
+    "name": "Brayden Gibson"
+  },
+  "homepage": "https://github.com/Computational-Pharmacology/epi-stack",
+  "repository": "https://github.com/Computational-Pharmacology/epi-stack",
+  "suggestedPrompts": [
+    "/epi-setup customise epi-stack for my area of study, data source, glossary, and review models",
+    "/epi-cohort grill me on eligibility, time zero, washout, and exit rules to build a tested cohort spec",
+    "/epi-review audit this cohort and analysis pipeline for spec conformance, epi bias, data bugs, and bloat"
+  ]
+}
