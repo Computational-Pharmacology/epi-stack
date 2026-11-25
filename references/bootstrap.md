@@ -9,7 +9,7 @@ Resolve layers in priority order (first non-blank field wins; missing/blank fiel
 1. **Explicit study slug** named in the user prompt → `~/.gemini/config/epi-stack/studies/<slug>.md`
 2. **Workspace study profile** (if a workspace is active) → `<workspace>/.agents/epi-profile.md` (if line 1 has `extends: <slug>`, insert `studies/<slug>.md` right after it)
 3. **User global default** → `~/.gemini/config/epi-stack/user-profile.md`
-4. **Shipped neutral fallback** → `../profiles/default-profile.md` (read-only — never edit this file for a study)
+4. **Shipped neutral fallback** → [default-profile.md](./default-profile.md) (read-only — never edit this file for a study)
 
 **Safety inheritance exceptions:**
 - For `sensitive_mode`, the **strictest** value across the chain wins (`always-sensitive` > `ask-before-access` > `off`); a project/extends profile cannot silently downgrade a stricter user default without explicit user confirmation.

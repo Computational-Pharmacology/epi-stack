@@ -50,4 +50,4 @@ Resolve and document via Contract §3, enforcing the active profile's `## Study-
 1. Reconcile `N_analytic` and event counts back to `N_cohort` (account for every dropped record).
 2. Verify effect scale (log-odds vs OR, log-HR vs HR, marginal vs conditional predictions, observed vs adjusted rates) and reference direction.
 3. Run at least one independent sanity/hand check (e.g. crude 2×2 rate/ratio or synthetic known-effect recovery).
-4. Deliver Advisory prose (`bootstrap.md` §3) for conceptual/interpretation questions, or Contract §3 + §5 (**Verification Evidence Block**, plus §5b **Private Run Handoff** when Sensitive Data Mode is active).
+4. Keep modelling scripts concise in `analysis/` and write tables/provenance to `outputs/` (or honour an existing repo's layout). Deliver Advisory prose (`bootstrap.md` §3) for conceptual/interpretation questions, or Contract §3 + §5 (**Verification Evidence Block**, plus §5b **Private Run Handoff** when Sensitive Data Mode is active).

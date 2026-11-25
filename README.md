@@ -24,9 +24,25 @@ git clone https://github.com/Computational-Pharmacology/epi-stack.git "$HOME\.ge
 Antigravity auto-discovers the plugin on your next turn (if it does not appear, enable it via `/plugin`). Update later with `git -C "$HOME\.gemini\config\plugins\epi-stack" pull` — your personal study profiles live outside the plugin folder and are never overwritten.
 
 ### 2. Optional: Customise for Your Study
-Works out of the box with neutral defaults (`profiles/default-profile.md`). To set your study design, data source, coding system, variable glossary, plot style, or optional sensitive-data mode, just ask:
+Works out of the box with neutral defaults (`references/default-profile.md`). To set your study design, data source, coding system, variable glossary, plot style, or optional sensitive-data mode, just ask:
 
 > *"Set up epi-stack for my study"*
+
+---
+
+## Standard Minimal Project Layout
+
+To keep studies readable and avoid file sprawl, `epi-stack` keeps new projects flat with minimal cohesive scripts organised into **4 dedicated directories** (while respecting any existing repository layout):
+
+```text
+<your-study>/
+├── .agents/epi-profile.md   # Study profile & canonical glossary
+├── cohort-spec.md           # Single-source design spec & Decision Log
+├── inputs/                  # Read-only raw data extracts & versioned code lists
+├── preprocessing/           # Cohort builder, ETL/cleaning & boundary tests
+├── analysis/                # Modelling, IPTW/matching & figure scripts
+└── outputs/                 # Derived cohorts, tables, figures & provenance
+```
 
 ### 3. Just Ask Naturally (How Auto-Triggering Works)
 You do **not** need to memorise slash commands. Antigravity matches your prompt against each skill's description automatically:
@@ -74,7 +90,7 @@ Profiles live outside the plugin folder (`~/.gemini/config/epi-stack/`) and inhe
 1. **Explicit study named in your prompt** → `~/.gemini/config/epi-stack/studies/<slug>.md`
 2. **Project-local profile** → `<workspace>/.agents/epi-profile.md` *(start line 1 with `extends: <slug>` to inherit from a saved study and list only overrides + study glossary)*
 3. **Global user default** → `~/.gemini/config/epi-stack/user-profile.md`
-4. **Shipped neutral fallback** → `profiles/default-profile.md` *(read-only)*
+4. **Shipped neutral fallback** → `references/default-profile.md` *(read-only)*
 
 ---
 

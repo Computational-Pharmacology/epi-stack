@@ -39,9 +39,10 @@ Never skip enabled sensitive-data boundaries, explicit join cardinality & unmatc
 | "N changed slightly, probably missing data." | Unchecked joins silently duplicate rows and bias rates/SEs. | Assert join cardinality & unmatched rows; reconcile every row. |
 | "Add `na.rm = TRUE` / drop NAs." | Masks upstream coding errors or creates silent complete-case bias. | Trace root cause upstream and handle per the analysis spec. |
 
-## §4. Scientific Rigour & Operational Conciseness
+## §4. Scientific Rigour, Minimal Layout & Conciseness
 
-- **Raw-Data Immutability:** Never overwrite raw or source extracts; write derived datasets and outputs to separate, clearly named locations.
+- **Minimal Files & Dedicated Directories:** Keep studies flat and easy to read. For new projects, pre-organise into 4 dedicated directories (`inputs/` read-only raw data & code lists, `preprocessing/` cohort definition, cleaning & boundary tests, `analysis/` modelling & figure scripts, `outputs/` derived datasets, tables, figures & provenance) — or honour an existing repo's established layout. Prefer one cohesive script per stage over fragmented wrapper files or deep folder trees; never leave stray artifacts (e.g. `Rplots.pdf`).
+- **Raw-Data Immutability:** Never overwrite raw or source extracts in `inputs/`; write derived datasets and outputs strictly to `outputs/`.
 - **Explain the Number:** Reconcile every reported N, event count, rate, estimate, and performance metric back to the cohort attrition table and verify scale, reference level, and marginal vs. conditional meaning.
 - **Model the Domain:** Encode eligibility rules, code lists, and state transitions in declarative tables/schemas rather than scattered nested conditionals.
 - **Boundary Discipline:** Parse dates (explicit timezone), leading-zero codes/IDs, factor reference levels, and keys strictly at ingest; keep downstream transforms pure.

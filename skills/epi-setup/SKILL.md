@@ -11,7 +11,7 @@ description: >-
 
 # Epi Setup (Plug-and-Play Study Customiser)
 
-Create, switch, or update portable study profiles outside the plugin directory (`~/.gemini/config/epi-stack/` or `<workspace>/.agents/epi-profile.md`) so plugin updates never overwrite user studies and `profiles/default-profile.md` stays neutral.
+Create, switch, or update portable study profiles outside the plugin directory (`~/.gemini/config/epi-stack/` or `<workspace>/.agents/epi-profile.md`) so plugin updates never overwrite user studies and `references/default-profile.md` stays neutral.
 
 ## Step 1: Resolve Mode & Safety Check
 
@@ -45,9 +45,9 @@ Use `ask_question` for discrete choices and brief follow-ups for study specifics
 - If `sensitive_mode` is `ask-before-access` or `always-sensitive`, capture `protected_paths` and `disclosure_rule` (threshold, rounding, secondary suppression, custodian).
 - Capture key `## Ubiquitous Language` entries (identifier, type/units, ref level/plot colour, operational definition) and target journal house style.
 
-## Step 3: Write Profile with Auto-Populated Study-Specific Rules
+## Step 3: Write Profile, Dedicated Directories & Auto-Populated Checks
 
-Copy the exact headings of [default-profile.md](../../profiles/default-profile.md) (for a workspace profile with `extends: <slug>`, include only overridden headings plus the study glossary) and populate `## Study-Specific Rules & Checks` from the selected orthogonal knobs:
+Copy the exact headings of [default-profile.md](../../references/default-profile.md) (for a workspace profile with `extends: <slug>`, include only overridden headings plus the study glossary). For a new workspace project (when not in sensitive mode on an existing mixed folder), pre-organise the 4 dedicated directories (`inputs/`, `preprocessing/`, `analysis/`, `outputs/`) unless the repo already has an established layout. Populate `## Study-Specific Rules & Checks` from the selected orthogonal knobs:
 
 | Knob Value | Mandatory Checks Added to `## Study-Specific Rules & Checks` |
 | --- | --- |
@@ -66,4 +66,4 @@ Copy the exact headings of [default-profile.md](../../profiles/default-profile.m
 
 ## Step 4: Verify & Hand Back
 
-Read back the written profile to confirm valid headings, no unverified model slugs, and intact `profiles/default-profile.md`. Report the clickable `file://` link, active inheritance chain, `sensitive_mode` status, and how to switch studies (`use <slug>`).
+Read back the written profile to confirm valid headings, no unverified model slugs, and intact `references/default-profile.md`. Report the clickable `file://` link, active inheritance chain, `sensitive_mode` status, project directories (if scaffolded), and how to switch studies (`use <slug>`).

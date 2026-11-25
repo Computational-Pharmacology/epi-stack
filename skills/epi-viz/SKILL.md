@@ -20,7 +20,7 @@ State the reader takeaway and exact statistic plotted (Contract §4), guarding a
 - **Survival / CIF curves:** Include aligned **number-at-risk table** with explicit time units and 95% CI ribbons; truncate curves once the at-risk count falls below the study's stability/disclosure threshold.
 - **Forest plots:** Use a **log x-axis** for ratios (`OR`/`RR`/`HR`, null = `1.0`) and linear axis for differences (null = `0`), aligned estimate + 95% CI columns, unambiguous left/right "favours" labels, and **CI truncation arrows** instead of silently clipping wide bounds.
 - **Calibration & DCA:** Plot a flexible smoothed calibration curve with 95% CI + 45° reference line (using censoring/competing-risks-adjusted calibration at a fixed horizon for survival models); plot Decision Curve Analysis strictly over the **clinically relevant threshold range** with treat-all / treat-none baselines.
-- **Flowcharts & annotations:** Generate every N, event count, estimate, and CI programmatically from the verified attrition table/model object — never hardcode numbers.
+- **Flowcharts, CIs & annotations:** Generate every N, event count, estimate, and CI programmatically from the verified attrition table/model object (`outputs/`) — never hardcode numbers, and ensure plotted CI ribbons/bars use the **same uncertainty method** reported in the accompanying table (e.g. bootstrap vs Wald/IJ) or label any difference explicitly. Keep figure scripts in `analysis/` and outputs in `outputs/` (avoid stray `Rplots.pdf` by wrapping off-screen grobs in `pdf(NULL)`).
 
 ## Phase 2: House Style, Consistency & Disclosure Control
 

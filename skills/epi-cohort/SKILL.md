@@ -41,6 +41,7 @@ Scale fixtures to the scope (one synthetic trajectory per boundary rule — full
 
 ## Phase 4: Build with Invariants & Attrition Output
 
+- Place cohort builders and boundary tests in `preprocessing/` (reading raw extracts/code lists from `inputs/` and writing derived cohorts/attrition tables to `outputs/`, or matching an existing repo's layout). Keep file count minimal — prefer one cohesive builder script and one boundary test file.
 - Encode criteria as ordered declarative rules (`ELIG-01`, `ELIG-02`, ...), never nested ad-hoc filters.
 - Assert at runtime (and ship a reusable `pointblank`/`pandera`/assertion check script): primary-key uniqueness (matching unit/clone key), explicit join cardinality + unmatched-row handling, `N_after == N_before - N_excluded`, follow-up positivity per spec, and zero post-baseline leakage.
 - Also enforce `## Study-Specific Rules & Checks` from the active profile.

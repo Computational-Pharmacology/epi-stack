@@ -18,12 +18,17 @@
 - **Protected Directories (`protected_paths`):** `none` *(list directories/mounts containing protected records when `sensitive_mode` is enabled)*
 - **Disclosure Rule (`disclosure_rule`):** `threshold: none | rounding: none | secondary_suppression: no | custodian: unset` *(e.g. `threshold: <5 | secondary_suppression: yes` when custodian/sensitive rules apply)*
 
-## Technical Stack & Reproducibility
+## Technical Stack & Project Layout
 
 - **Primary Language(s) (`languages`):** `unset` *(e.g. R, Python, SQL, Stata, SAS)*
-- **Pipeline / Runner:** Project's existing runner or plain modular scripts (`targets`, `Quarto`, `Snakemake`, `dbt`)
+- **Pipeline / Runner:** Project's existing runner or minimal numbered scripts (`targets`, `Quarto`, `Snakemake`, `dbt`)
 - **Environment Lock:** Respect existing `renv.lock`, `uv.lock`, `pyproject.toml`, or `conda` env.
 - **Seed Convention:** Explicit integer seed documented per stochastic step; use parallel-safe RNG (`future.seed` / L'Ecuyer / `SeedSequence`) when parallelising.
+- **Dedicated Project Directories (`project_layout`):** Keep new projects flat with minimal files and 4 dedicated directories (honour an existing repo's layout if already established):
+  - `inputs/` — read-only raw extracts & versioned code lists (never overwritten)
+  - `preprocessing/` — cohort definition, ETL/cleaning & boundary tests (e.g. `01_build_cohort.R`, `test_cohort.R`)
+  - `analysis/` — statistical modelling, weighting/matching & figure scripts (e.g. `02_analysis.R`, `03_figures.R`)
+  - `outputs/` — derived cohorts, tables, figures & provenance logs
 
 ## Ubiquitous Language
 
@@ -42,7 +47,7 @@
 - **Target Venue:** Peer-reviewed medical / epidemiology journal (print + digital accessible)
 - **Palette:** Okabe-Ito (categorical, colorblind-safe) / Viridis or Cividis (continuous) + redundant linetype/shape for greyscale
 - **Typography & Export:** Sans-serif, >= 8 pt at print size; single-column ~85 mm, double-column ~175 mm; 300+ DPI PNG + embedded-font vector PDF/SVG (`cairo_pdf`/`svglite`, matplotlib `fonttype = 42`).
-- **Defaults:** Direct labels over distant legends; visible uncertainty bands/CIs; aligned risk tables under survival/CIF curves; no dual y-axes unless justified.
+- **Defaults:** Direct labels over distant legends; visible uncertainty bands/CIs matching reported tables; aligned risk tables under survival/CIF curves; no dual y-axes unless justified.
 
 ## Sub-Agent & Adversarial Review Preferences
 
