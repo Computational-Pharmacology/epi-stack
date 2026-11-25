@@ -1,6 +1,6 @@
 # Epi Stack (`epi-stack`)
 
-A standalone, plug-and-play Antigravity skill set for **data analysts, epidemiologists, and biostatisticians**.
+A standalone, plug-and-play skill set for **data analysts, epidemiologists, and biostatisticians**.
 
 It brings software-engineering discipline and epidemiological rigour to day-to-day analytics with minimal context bloat and consistent, auditable outputs (cohort specs, STROBE/RECORD attrition tables, reconciled model numbers, and visually inspected figures).
 
