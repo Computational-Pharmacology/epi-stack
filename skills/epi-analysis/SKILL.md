@@ -42,7 +42,7 @@ Resolve and document via Contract §3, enforcing the active profile's `## Study-
 - Explicitly set factor reference levels from `## Ubiquitous Language` (never alphabetical defaults); model continuous predictors flexibly (splines) rather than arbitrary dichotomisation unless clinically mandated.
 - Beyond standard convergence checks, verify domain traps:
   - *Survival / competing risks:* PH assumption (Schoenfeld / time-varying), zero-length follow-up handling, person-time denominator parity.
-  - *IPTW / matching:* Positivity/overlap, extreme weights & effective sample size (ESS), post-adjustment balance (SMD `< 0.10` as a heuristic **plus** variance ratios), weight truncation as sensitivity, robust/bootstrap SEs.
+  - *IPTW / matching:* Audit the **actual treatment-assignment mechanism** (e.g., diagnosis-to-index gap, line of therapy, or clinical severity) so dropping an instrumental proxy does not hide a deterministic pathway; verify positivity/overlap, extreme weights & effective sample size (ESS), post-adjustment balance across all modelled levels (SMD `< 0.10` as a heuristic **plus** variance ratios), weight truncation as sensitivity, and robust/bootstrap SEs.
   - *Prediction:* Optimism-corrected discrimination, flexible calibration (intercept, slope, calibration curve; horizon-specific survival calibration accounting for censoring/competing risks), Brier score, and DCA over the clinically relevant threshold range.
 
 ## Phase 3: Explain the Number & Deliver
