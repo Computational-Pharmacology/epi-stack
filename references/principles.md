@@ -8,7 +8,7 @@ Load only the sections cited by the active skill. Never restate this file verbat
 
 - Resolve ambiguous operational definitions before coding: read `protocol_sap_path` and repo code first, propose a recommended default for each open branch, and ask the user only what remains unresolved.
 - When extracting definitions or numbers from a local protocol, SAP, or data-dictionary PDF, verify exact page numbers, table headers, footnotes, units, and population denominators (render pages visually if text extraction garbles a table).
-- Compile settled decisions into a single spec (`cohort-spec.md` or `analysis-spec.md`) with a **Decision Log** tracking rationale and SAP deviations.
+- Compile settled decisions into a single spec (existing protocol/spec, `study-spec.md`, `cohort-spec.md`, or `analysis-spec.md` as applicable) with a **Decision Log** tracking rationale and SAP deviations.
 - Enforce the study's `## Ubiquitous Language` table (column names, types, reference levels, plot colours) across SQL, R, Python, Stata, SAS, tables, and figures. Flag synonym drift immediately.
 
 ## §2. The 7-Rung Decision Ladder & Safety Boundary
@@ -43,7 +43,7 @@ Never skip enabled sensitive-data boundaries, explicit join cardinality & unmatc
 
 - **Minimal Files & Dedicated Directories:** Keep studies flat and easy to read. For new projects, pre-organise into 4 dedicated directories (`inputs/` read-only raw data & code lists, `preprocessing/` cohort definition, cleaning & boundary tests, `analysis/` modelling & figure scripts, `outputs/` derived datasets, tables, figures & provenance) — or honour an existing repo's established layout. Prefer one cohesive script per stage over fragmented wrapper files or deep folder trees; never leave stray artifacts (e.g. `Rplots.pdf`).
 - **Raw-Data Immutability:** Never overwrite raw or source extracts in `inputs/`; write derived datasets and outputs strictly to `outputs/`.
-- **Explain the Number:** Reconcile every reported N, event count, rate, estimate, and performance metric back to the cohort attrition table and verify scale, reference level, and marginal vs. conditional meaning.
+- **Explain the Number:** Reconcile every reported N, event count, rate, estimate, and performance metric back to the design-specific evidence, participant flow, or sampling counts and verify scale, reference level, and marginal vs. conditional meaning.
 - **Model the Domain:** Encode eligibility rules, code lists, and state transitions in declarative tables/schemas rather than scattered nested conditionals.
 - **Boundary Discipline:** Parse dates (explicit timezone), leading-zero codes/IDs, factor reference levels, and keys strictly at ingest; keep downstream transforms pure.
 - **Fix Root Causes:** Trace count/estimate discrepancies to the first upstream divergence and repair there; never patch summary tables downstream.

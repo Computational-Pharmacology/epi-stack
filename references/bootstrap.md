@@ -15,6 +15,10 @@ Resolve layers in priority order (first non-blank field wins; missing/blank fiel
 - For `sensitive_mode`, the **strictest** value across the chain wins (`always-sensitive` > `ask-before-access` > `off`); a project/extends profile cannot silently downgrade a stricter user default without explicit user confirmation.
 - For `protected_paths`, take the **union** of all non-`none` paths across the chain.
 
+- For `disclosure_rule`, apply all applicable custodian constraints across the chain, including when sensitive mode is off. A local `none`, `no`, or weaker cutoff does not clear an inherited rule. Combine comparable suppression thresholds using the more protective cutoff (preserve inclusive/exclusive bounds), keep required complementary suppression, and honour applicable rounding and output restrictions. If requirements cannot be satisfied together, hold the affected output until the custodian rule is resolved.
+
+For design-dependent tasks, use the sampling scheme in the protocol or current question and the matching section of [study-designs.md](./study-designs.md). A shipped fallback or inherited general default must not turn an explicitly requested design into a longitudinal cohort. Preserve saved profiles for one-off analyses. Select the design-specific reporting guidance unless the protocol names a guideline; flag a material mismatch.
+
 Record the resolved chain (e.g. `ws -> my-study -> user -> default`) for the Task Framing Header. Honour `locale` from the active profile when writing prose.
 
 ## 2. Optional Sensitive Data Mode

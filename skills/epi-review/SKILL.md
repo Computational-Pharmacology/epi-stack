@@ -1,7 +1,7 @@
 ---
 name: epi-review
 description: >-
-  Run a read-only, evidence-only adversarial audit of existing cohort definitions, data
+  Run a read-only, evidence-only adversarial audit of study designs, case descriptions, sampling frames, cohort definitions, data
   pipelines, statistical analysis scripts, model outputs, or figures for spec conformance,
   epidemiological/statistical bias, silent data bugs, disclosure leaks, and code bloat.
   Automatically activate when the user asks to review, audit, critique, or stress-test
@@ -39,8 +39,8 @@ Check `subagent_mode` under `## Sub-Agent & Adversarial Review Preferences` (or 
 
 Every finding MUST cite exact `file:line`, concrete trigger/mechanism (or scratch synthetic repro command/output), and real impact. Drop unproven hypotheses and cosmetic style nits.
 
-- **`spec` (Spec Conformance — run first):** Map every `ELIG-xx` rule, window inequality, exit/censoring rule, and glossary term in `cohort-spec.md`/`analysis-spec.md` to its exact code location and boundary test case. Report any unmapped or mismatched rule as `Major` (or `Blocker` if it alters the cohort/estimand).
-- **`method` (Methodological & Epidemiological Adversary):** Audit time-zero/immortal time, delayed entry, prevalent-user/lookback symmetry, treatment-assignment positivity (check whether an unmodelled pathway such as dx-to-index gap deterministically separates arms), competing risks (1-KM vs CIF, Fine-Gray vs cause-specific), post-baseline conditioning vs g-methods, CV/imputation leakage, MI/survey/meta-analysis pitfalls, Table 2 fallacy, grouping-vs-predictor errors, denominator/attrition parity, and every rule in `## Study-Specific Rules & Checks`.
+- **`spec` (Spec Conformance — run first):** For a narrative or qualitative study, trace the claims and selection decisions to permitted sources and record gaps. For coded selection, map each specified `ELIG-xx` rule, time boundary, exit rule, and glossary term to its implementation and relevant test. Report any unmapped or mismatched rule as `Major` (or `Blocker` if it alters the cohort/estimand).
+- **`method` (Methodological & Epidemiological Adversary):** Use [study-designs.md](../../references/study-designs.md) to check how observations were selected, what the denominator represents, and whether the estimate or narrative follows from that evidence. Apply only relevant checks below. Potential issues include time-zero/immortal time, delayed entry, prevalent-user/lookback symmetry, treatment-assignment positivity (check whether an unmodelled pathway such as dx-to-index gap deterministically separates arms), competing risks (1-KM vs CIF, Fine-Gray vs cause-specific), post-baseline conditioning vs g-methods, CV/imputation leakage, MI/survey/meta-analysis pitfalls, Table 2 fallacy, grouping-vs-predictor errors, denominator/attrition parity, and every rule in `## Study-Specific Rules & Checks`.
 - **`data` (Code & Data-Correctness Adversary):** Audit join cardinality/unmatched rows, off-by-one date bounds, UTC `as.Date(POSIXct)` shifts, date origins, leading-zero coercion, `haven` labels, parallel RNG seeds, swallowed warnings, silent `NA` drops, hardcoded paths, hard-coded credentials/DB passwords/tokens, and disclosure-control leaks (when configured).
 - **`bloat` (Anti-Bloat & Consistency Lens):** Flag 7-Rung Ladder violations (`principles.md` §2), unneeded dependencies, excessive file/directory fragmentation or one-caller pass-through wrappers (confirming what any wrapper/validation protects before proposing deletion), duplicated recoding logic that should be a declarative table, dead scripts, stray generated artifacts (e.g. `Rplots.pdf`), and glossary/contract/layout drift.
 

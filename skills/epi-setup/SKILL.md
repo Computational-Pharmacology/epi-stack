@@ -1,7 +1,7 @@
 ---
 name: epi-setup
 description: >-
-  Configure, switch, clone, or export study profiles for epi-stack, including study design,
+  Configure, switch, clone, or export study profiles for epi-stack, including study design (case studies, case-control, cohort, or cross-sectional),
   data source, coding system (e.g. ICD-10-AM/PBS, ICD-10-CM/RxNorm, SNOMED), variable
   glossary with reference levels and plot colours, review models, and optional sensitive-data
   mode. Automatically activate when the user asks to configure epi-stack for a study/project,
@@ -33,7 +33,7 @@ Use `ask_question` for discrete choices and brief follow-ups for study specifics
    - Workspace study profile (`<workspace>/.agents/epi-profile.md` — recommended for a project/paper; optionally `extends: <slug>`)
    - Named reusable study profile (`~/.gemini/config/epi-stack/studies/<slug>.md`)
    - Global user default (`~/.gemini/config/epi-stack/user-profile.md`)
-2. **Study Design (`design`):** `observational-cohort` | `target-trial` | `clinical-prediction` | `case-control` | `sccs-case-crossover` | `descriptive-surveillance` | `environmental-spatial` | `rct-secondary` | `custom`
+2. **Study Design (`design`):** `observational-cohort`, `case-report`, `case-series`, `qualitative-case-study`, `case-control`, `nested-case-control`, `case-cohort`, `cross-sectional`, `self-controlled-case-series`, `case-crossover`, `target-trial`, `clinical-prediction`, `descriptive-surveillance`, `environmental-spatial`, `rct-secondary`, `custom`. Read the matching entry in [study-designs.md](../../references/study-designs.md) for sampling, variants and reporting. Existing `sccs-case-crossover` profiles remain valid.
 3. **Data Source (`data_source`):** `ehr` | `claims-admin` | `registry` | `trial` | `survey` | `omics` | `linked` | `custom`
 4. **Optional Sensitive Data Mode (`sensitive_mode`):**
    - `off` *(Recommended default for public, synthetic, or already-cleared data — zero gate prompts)*
@@ -47,20 +47,19 @@ Use `ask_question` for discrete choices and brief follow-ups for study specifics
 
 ## Step 3: Write Profile, Dedicated Directories & Auto-Populated Checks
 
-Copy the exact headings of [default-profile.md](../../references/default-profile.md) (for a workspace profile with `extends: <slug>`, include only overridden headings plus the study glossary). For a new workspace project (when not in sensitive mode on an existing mixed folder), pre-organise the 4 dedicated directories (`inputs/`, `preprocessing/`, `analysis/`, `outputs/`) unless the repo already has an established layout. Populate `## Study-Specific Rules & Checks` from the selected orthogonal knobs:
+Copy the exact headings of [default-profile.md](../../references/default-profile.md) (for a workspace profile with `extends: <slug>`, include only overridden headings plus the study glossary). For a new workspace project (when not in sensitive mode on an existing mixed folder), pre-organise the 4 dedicated directories (`inputs/`, `preprocessing/`, `analysis/`, `outputs/`) unless the repo already has an established layout. Populate `## Study-Specific Rules & Checks` with the unit, sampling, timing, denominator or evidence base, checks, and reporting guidance from the selected design entry. Record variants together (e.g. retrospective, open, new-user cohort). Apply only relevant additional checks below:
 
 | Knob Value | Mandatory Checks Added to `## Study-Specific Rules & Checks` |
 | --- | --- |
 | `target-trial` | 8-row TARGET/TTE protocol table; clone-censor-weight / IPCW for per-protocol censoring; person-level SE clustering; immortal-time audit. |
 | `clinical-prediction` | TRIPOD+AI leakage audit (imputation/scaling/selection inside CV folds); flexible calibration curve + CITL/slope (survival calibration at horizon); DCA over clinical threshold range; never label random split external validation. |
-| `case-control` / `sccs-case-crossover` | Risk-set / incidence-density sampling check (or within-person control window & event-dependent exposure assumption for SCCS). |
 | `descriptive-surveillance` | Age-standardisation reference population; exact Poisson/binomial CIs; reporting-delay / right-truncation check; test-negative design caveats for VE. |
 | `environmental-spatial` | Exposure-lag structure (DLNM); spatial autocorrelation; seasonality/temperature adjustment; ecological fallacy boundary. |
 | `rct-secondary` | Randomisation preservation; ICH E9(R1) ITT vs PP estimand; post-randomisation conditioning guard. |
-| `ehr` / `claims-admin` / `linked` | Absence of record ≠ absence of disease; EHR registration/activity lookback proxy; dispensing duration estimation (e.g. PRE2DUP/WTD where days-supply absent); admitted episodes vs hospital stays; linkage lag/right truncation. |
-| `survey` | Strata/PSU/FPC design-based variance; subsetting via survey design object (never pre-filtering rows). |
+| `ehr` / `claims-admin` / `linked` | An absent record can reflect incomplete capture. For medicines identify what each record captures (order, dispensing, administration) and its observation window. Label estimates from prescribing-only EHRs as recorded prescribing (e.g. active orders in a cross-section or prescribing continuity in a cohort). For dispensing data specify supply source and validate any duration assumptions. For linked data retain the event types and linkage coverage. Check registration, inpatient capture and truncation where relevant. |
+| `survey` | Identify probability or convenience sampling. For probability samples use supplied weights, strata and PSUs, with finite-population corrections when appropriate. For subgroups use survey-domain estimation. |
 | `omics` | Multiple-testing control (FDR/Bonferroni); population stratification / batch-effect checks; MR instrument assumptions if causal. |
-| `ICD-10-AM/ACHI/PBS/MBS` | Preserve leading zeros; track ICD-10-AM/ACHI edition & PBS item-code changes; note PBS pre-Apr-2012 under-co-payment & inpatient/private gaps. |
+| `ICD-10-AM/ACHI/PBS/MBS` | Preserve leading zeros; track ICD-10-AM/ACHI edition & PBS item-code changes; check under-co-payment capture from 1 April 2012 and inpatient/private coverage for the extract. For PBS supply assumptions check applicable item/schedule metadata and effective dates. Quantity and authorised repeats alone do not define days supplied. |
 | `ICD-10-CM/NDC/RxNorm` | Preserve leading zeros in NDC/ICD-9 (`"038"`); guard Oct-2015 ICD-9→10 transition; verify days-supply & negative/zero fills in claims. |
 | `SNOMED/dm+d` | Track SNOMED CT release/refset version and inactive concepts; map dm+d VMP/AMP/VTM hierarchy consistently across primary/secondary care. |
 

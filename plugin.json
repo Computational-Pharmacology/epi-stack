@@ -1,8 +1,8 @@
 {
   "name": "epi-stack",
   "displayName": "Epi Stack",
-  "version": "1.2.0",
-  "description": "Standalone, plug-and-play Antigravity skill set for data analysts and epidemiologists: cohort definition, research coding, statistical analysis, publication visualisation, adversarial review, and opt-in sensitive-data safeguards.",
+  "version": "1.3.0",
+  "description": "Antigravity skills for epidemiological study design, case studies, cohort and case-control sampling, cross-sectional analysis, research coding, visualisation, review, and sensitive-data workflows.",
   "author": {
     "name": "Brayden Gibson"
   },
@@ -11,6 +11,7 @@
   "suggestedPrompts": [
     "Set up epi-stack for my study design, data source, glossary, and optional sensitive-data mode",
     "Define a new-user cohort with a 365-day washout, exit rules, boundary tests, and a STROBE attrition table",
-    "Review this cohort and analysis script for spec conformance, epi bias, silent data bugs, and code bloat"
+    "Review this cohort and analysis script for spec conformance, epi bias, silent data bugs, and code bloat",
+    "Design a repeated cross-sectional prevalence study and reconcile respondents and measured outcomes by wave"
   ]
 }

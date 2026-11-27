@@ -2,7 +2,7 @@
 name: epi-mode
 description: >-
   Orchestrate end-to-end epidemiology or data-analysis workflows spanning two or more
-  distinct stages (cohort definition, data pipeline/ETL, statistical modelling, figures,
+  distinct stages (study design and sampling, data pipeline/ETL, statistical modelling, figures,
   review), e.g. "build the cohort, fit the Cox model and plot KM curves" or "reproduce the
   whole analysis". Writing code to fit one model or draw one figure is a single stage: use
   the matching specialist skill directly. Also activate for /epi-mode.
@@ -24,9 +24,9 @@ Run [bootstrap.md](../../references/bootstrap.md) once at task start (resolves s
 | Stage | Specialist Skill |
 | --- | --- |
 | Create, list, switch, clone, or export study profiles | `../epi-setup/SKILL.md` |
-| Define or modify cohorts, target trials, phenotypes, attrition counts | `../epi-cohort/SKILL.md` |
+| Define study populations, case reports/series, qualitative cases, case-control sampling, cohorts, cross-sections, target trials, phenotypes, or participant flow | `../epi-cohort/SKILL.md` |
 | Write, refactor, test, optimise, or debug R / Python / SQL / Stata / SAS pipelines | `../epi-code/SKILL.md` |
-| Plan, fit, interpret, or reconcile statistical / causal / prediction models | `../epi-analysis/SKILL.md` |
+| Plan, summarise, interpret, or reconcile case evidence, prevalence, associations, or statistical / causal / prediction models | `../epi-analysis/SKILL.md` |
 | Design, code, and inspect figures and flow diagrams | `../epi-viz/SKILL.md` |
 | Read-only adversarial audit of specs, code, models, or figures | `../epi-review/SKILL.md` |
 

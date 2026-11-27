@@ -5,7 +5,7 @@ description: >-
   ggplot2, matplotlib, seaborn, plotnine, or plotly — including Kaplan-Meier and cumulative
   incidence curves with risk tables, forest plots, Love balance plots, calibration and
   decision curves, exposure-response plots, legends/labels, and CONSORT/STROBE flow
-  diagrams drawn from verified attrition counts. Automatically activate for plotting,
+  diagrams, clinical case timelines, survey prevalence plots and sampling-flow diagrams. Automatically activate for plotting,
   charting, or fixing figure layout and styling.
 ---
 
@@ -14,6 +14,8 @@ description: >-
 Run [bootstrap.md](../../references/bootstrap.md), then read [principles.md](../../references/principles.md) (§2, §3, §4), [output-contracts.md](../../references/output-contracts.md) (§1, §4, §5), and the active profile's `## Visualisation House Style`, `## Ubiquitous Language`, `## Data Sensitivity & Disclosure`, and `## Study-Specific Rules & Checks` if not already loaded.
 
 ## Phase 1: Estimand Fidelity & Epi Plotting Traps
+
+Choose the figure from the sampling scheme in [study-designs.md](../../references/study-designs.md). For example, show a relative-time clinical timeline using permitted material, counts of sampled cases and controls, or wave-specific prevalence with uncertainty and observed denominators. Apply sensitive-mode access and disclosure rules to individual timelines. A qualitative case may need an evidence matrix instead of a quantitative plot.
 
 State the reader takeaway and exact statistic plotted (Contract §4), guarding against domain-specific plotting errors:
 - **Competing risks:** Plot **Aalen-Johansen** cumulative incidence (CIF), never `1 - KM`.

@@ -5,10 +5,10 @@
 ## Study Identity & Design
 
 - **Study / Area of Study:** General Epidemiology & Clinical Data Science
-- **Study Design (`design`):** `observational-cohort` *(options: `observational-cohort`, `target-trial`, `clinical-prediction`, `case-control`, `sccs-case-crossover`, `descriptive-surveillance`, `environmental-spatial`, `rct-secondary`, `custom`)*
+- **Study Design (`design`):** `observational-cohort` *(options: `observational-cohort`, `case-report`, `case-series`, `qualitative-case-study`, `case-control`, `nested-case-control`, `case-cohort`, `cross-sectional`, `self-controlled-case-series`, `case-crossover`, `target-trial`, `clinical-prediction`, `descriptive-surveillance`, `environmental-spatial`, `rct-secondary`, `custom`. Existing profiles may also use `sccs-case-crossover`)*
 - **Data Source (`data_source`):** `ehr` *(options: `ehr`, `claims-admin`, `registry`, `trial`, `survey`, `omics`, `linked`, `custom`)*
 - **Coding Jurisdiction (`coding_jurisdiction`):** `unset` *(examples: `ICD-10-AM/ACHI/PBS/MBS`, `ICD-10-CM/NDC/RxNorm`, `SNOMED/dm+d`, `none`)*
-- **Reporting Guideline (`reporting_guideline`):** `STROBE` *(free text — examples: `STROBE`, `RECORD`, `RECORD-PE`, `TARGET`, `TRIPOD+AI`, `CONSORT`, `STROBE-ID`, `STARD`, `PRISMA`)*
+- **Reporting Guideline (`reporting_guideline`):** `design-specific` *(use the design guide unless a guideline is specified, e.g. `STROBE`, `RECORD`, `RECORD-PE`, `TARGET`, `TRIPOD+AI`, `CONSORT`, `STROBE-ID`, `STARD`, `PRISMA`)*
 - **Protocol / SAP Path (`protocol_sap_path`):** `unset`
 - **Spelling Locale (`locale`):** `match repo`
 
@@ -32,7 +32,7 @@
 
 ## Ubiquitous Language
 
-> Canonical study glossary — single source of truth across cohort specs, SQL/R/Python/Stata/SAS column names, models, tables, and figures. Extend per study in `<workspace>/.agents/epi-profile.md` or `studies/<slug>.md`.
+> Use only terms observed or required in this design. Add design-specific identifiers such as matched set, subcohort membership, survey wave, or qualitative case. A case narrative or cross-section need not have follow-up or an exit date. Canonical study glossary — single source of truth across cohort specs, SQL/R/Python/Stata/SAS column names, models, tables, and figures. Extend per study in `<workspace>/.agents/epi-profile.md` or `studies/<slug>.md`.
 
 | Canonical Term | Identifier | Type / Units | Allowed Values / Ref Level / Plot Colour | Operational Definition |
 | --- | --- | --- | --- | --- |
