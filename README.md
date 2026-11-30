@@ -9,7 +9,7 @@ It brings software-engineering discipline and epidemiological rigour to day-to-d
 ## Quick Start (3 Steps)
 
 ### 1. Install
-Clone directly into your Antigravity plugins folder:
+Clone directly into your plugins folder:
 
 ```bash
 # macOS / Linux / Git Bash
@@ -21,7 +21,7 @@ git clone https://github.com/Computational-Pharmacology/epi-stack.git ~/.gemini/
 git clone https://github.com/Computational-Pharmacology/epi-stack.git "$HOME\.gemini\config\plugins\epi-stack"
 ```
 
-Antigravity auto-discovers the plugin on your next turn (if it does not appear, enable it via `/plugin`). Update later with `git -C "$HOME\.gemini\config\plugins\epi-stack" pull` — your personal study profiles live outside the plugin folder and are never overwritten.
+AI agent auto-discovers the plugin on your next turn (if it does not appear, enable it via `/plugin`). Update later with `git -C "$HOME\.gemini\config\plugins\epi-stack" pull` — your personal study profiles live outside the plugin folder and are never overwritten.
 
 ### 2. Optional: Customise for Your Study
 Works out of the box with neutral defaults (`references/default-profile.md`). To set your study design, data source, coding system, variable glossary, plot style, or optional sensitive-data mode, just ask:
