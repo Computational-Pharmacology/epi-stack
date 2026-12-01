@@ -72,12 +72,12 @@ One synthetic case per boundary rule (full matrix for new cohort builders; targe
 
 ---
 
-## §4. Visualisation Contract (`epi-viz`)
+## §4. Visualisation & Diagram Contract (`epi-viz`)
 
-- **Objective & Estimand:** Reader takeaway + exact statistic plotted.
-- **Encoding, Style & Disclosure:** Scales/baselines, uncertainty, glossary-locked group colours/order, print size & vector/raster export (for publication figures), `disclosure_rule` check (when threshold/rounding/custodian is configured, plus no record-level rugs/strips when Sensitive Mode is active).
-- **Number Parity Check:** Plotted N, events, estimates, and CIs reconciled against source table/model.
-- **Visual Inspection Evidence:** Rendered PNG path + vector font-embedding check (for publication figures) + visual audit checklist result (or synthetic-fixture render note when Sensitive Mode is active).
+- **Objective & Estimand / Message:** Reader takeaway + exact statistic plotted (for data graphs) or visual grammar chosen (for schematics: DAG, CONSORT/STROBE, timeline, data-flow).
+- **Tooling, Style & Disclosure:** Language/renderer (R `ggplot2` for graphs when Python+R; self-contained HTML/SVG for editorial schematics), scales/baselines, uncertainty matching reported tables, glossary-locked colours/order (or ≤2 focal accents for schematics), print size & vector/raster export (for publication figures), `disclosure_rule` check (when configured, plus no record-level rugs/strips when Sensitive Mode is active).
+- **Number Parity / Geometry Check:** Plotted N, events, estimates, and CIs reconciled against source table/model (or connector/overlap/complexity-budget check for schematics).
+- **Visual Inspection Evidence:** Rendered PNG/preview path + vector font-embedding check (for publication figures) + visual taste-gate checklist result (or synthetic-fixture render note when Sensitive Mode is active).
 
 ---
 

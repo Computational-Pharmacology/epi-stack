@@ -1,31 +1,30 @@
 # Epi Stack Bootstrap (Run Once Per Task)
 
-Shared preflight for `epi-mode` and every standalone `epi-*` skill. Skip steps already completed in this turn.
+Shared preflight for `epi-mode` and every standalone `epi-*` skill across any Agent-Skills-compatible host (Claude Code, Codex, Antigravity, Cursor, Windsurf, Copilot). Skip steps already completed in this turn.
 
 ## 1. Resolve Study Profile Chain
 
 Resolve layers in priority order (first non-blank field wins; missing/blank fields inherit downward):
 
-1. **Explicit study slug** named in the user prompt → `~/.gemini/config/epi-stack/studies/<slug>.md`
-2. **Workspace study profile** (if a workspace is active) → `<workspace>/.agents/epi-profile.md` (if line 1 has `extends: <slug>`, insert `studies/<slug>.md` right after it)
-3. **User global default** → `~/.gemini/config/epi-stack/user-profile.md`
+1. **Explicit study slug** named in the user prompt → `~/.epi-stack/studies/<slug>.md`
+2. **Workspace study profile** (if a workspace is active) → `<workspace>/.agents/epi-profile.md` (if line 1 has `extends: <slug>`, insert `~/.epi-stack/studies/<slug>.md` right after it)
+3. **User global default** → `~/.epi-stack/user-profile.md`
 4. **Shipped neutral fallback** → [default-profile.md](./default-profile.md) (read-only — never edit this file for a study)
 
-**Safety inheritance exceptions:**
+**Safety & disclosure inheritance exceptions:**
 - For `sensitive_mode`, the **strictest** value across the chain wins (`always-sensitive` > `ask-before-access` > `off`); a project/extends profile cannot silently downgrade a stricter user default without explicit user confirmation.
 - For `protected_paths`, take the **union** of all non-`none` paths across the chain.
+- For `disclosure_rule`, apply all applicable custodian constraints across the chain, including when sensitive mode is `off`. A local `none`, `no`, or weaker cutoff does not clear an inherited rule. Combine comparable suppression thresholds using the more protective cutoff (preserving inclusive/exclusive bounds), keep required complementary suppression, and honour applicable rounding and output restrictions. If requirements conflict, hold the affected output until the custodian rule is resolved.
 
-- For `disclosure_rule`, apply all applicable custodian constraints across the chain, including when sensitive mode is off. A local `none`, `no`, or weaker cutoff does not clear an inherited rule. Combine comparable suppression thresholds using the more protective cutoff (preserve inclusive/exclusive bounds), keep required complementary suppression, and honour applicable rounding and output restrictions. If requirements cannot be satisfied together, hold the affected output until the custodian rule is resolved.
+**Design-first selection:** For design-dependent tasks, use the sampling scheme in the protocol or current question and the matching section of [study-designs.md](./study-designs.md). A shipped fallback or inherited general default must not turn an explicitly requested design into a longitudinal cohort. Preserve saved profiles for one-off analyses. Select the design-specific reporting guidance unless the protocol names a guideline; flag a material mismatch.
 
-For design-dependent tasks, use the sampling scheme in the protocol or current question and the matching section of [study-designs.md](./study-designs.md). A shipped fallback or inherited general default must not turn an explicitly requested design into a longitudinal cohort. Preserve saved profiles for one-off analyses. Select the design-specific reporting guidance unless the protocol names a guideline; flag a material mismatch.
-
-Record the resolved chain (e.g. `ws -> my-study -> user -> default`) for the Task Framing Header. Honour `locale` from the active profile when writing prose.
+Record the resolved chain (e.g. `ws -> my-study -> user -> default`) for the Task Framing Header. Honour `locale` and `polyglot_split` (if both Python and R are configured or present: Python for data wrangling, R for graphs).
 
 ## 2. Optional Sensitive Data Mode
 
 Check the resolved `sensitive_mode` (default is `off`):
 
-- **`off` (default):** Proceed normally with full data/code/visual verification. If the user states mid-task that the current inputs contain confidential/protected records, activate [sensitive-mode.md](./sensitive-mode.md) immediately for those inputs and offer `/epi-setup` afterward to save the setting.
+- **`off` (default):** Proceed normally with full data/code/visual verification. If the user states mid-task that the current inputs contain confidential/protected records, activate [sensitive-mode.md](./sensitive-mode.md) immediately for those inputs and offer `epi-setup` afterward to save the setting.
 - **`ask-before-access`:** No question needed for conceptual questions, public literature, or code-only edits on user-named scripts with no data/output access. Before touching empirical data, study outputs, or listing a project directory, reuse an explicit Yes/No classification already given in this chat for unchanged inputs; otherwise ask: *"Does this analysis involve sensitive or confidential data? Yes / No."* If **Yes**, read and enforce [sensitive-mode.md](./sensitive-mode.md). If **No**, proceed normally.
 - **`always-sensitive`:** Read and enforce [sensitive-mode.md](./sensitive-mode.md) before any data, output, or directory access.
 

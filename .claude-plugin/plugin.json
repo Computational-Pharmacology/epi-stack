@@ -1,0 +1,25 @@
+{
+  "name": "epi-stack",
+  "description": "Agent-agnostic skills for epidemiological study design (case studies, cohorts, case-control, nested case-control, case-cohort, cross-sectional, self-controlled), Python/R research coding, statistical analysis, publication figures and editorial diagrams, adversarial review, and opt-in sensitive-data safeguards.",
+  "version": "1.4.0",
+  "author": {
+    "name": "Brayden Gibson"
+  },
+  "homepage": "https://github.com/Computational-Pharmacology/epi-stack",
+  "repository": "https://github.com/Computational-Pharmacology/epi-stack",
+  "license": "MIT",
+  "keywords": [
+    "epidemiology",
+    "biostatistics",
+    "data-science",
+    "cohorts",
+    "case-control",
+    "cross-sectional",
+    "target-trial-emulation",
+    "data-visualization",
+    "diagrams",
+    "r",
+    "python",
+    "agent-skills"
+  ]
+}
