@@ -4,12 +4,12 @@ Load only the sections cited by the active skill. Never restate this file verbat
 
 ---
 
-## §1. Spec & Ubiquitous Language First
+## §1. Statistical Analysis Plan (SAP) & Ubiquitous Language First
 
-- Resolve ambiguous operational definitions before coding: read `protocol_sap_path` and repo code first, propose a recommended default for each open branch, and ask the user only what remains unresolved.
-- When extracting definitions or numbers from a local protocol, SAP, or data-dictionary PDF, verify exact page numbers, table headers, footnotes, units, and population denominators (render pages visually if text extraction garbles a table).
-- Compile settled decisions into a single spec (existing protocol/spec, `study-spec.md`, `cohort-spec.md`, or `analysis-spec.md` as applicable) with a **Decision Log** tracking rationale and SAP deviations.
-- Enforce the study's `## Ubiquitous Language` table (column names, types, reference levels, plot colours) across SQL, R, Python, Stata, SAS, tables, and figures. Flag synonym drift immediately.
+- **SAP as sole reference point:** Every statistical analysis project anchors on one live **Statistical Analysis Plan (`sap_path`, default `sap.md`)** — supplied by the analyst (Markdown, Word/PDF, or pasted text) or compiled from their brief before parallel execution begins. Every stage and every spawned sub-agent takes its definitions, eligibility rules, estimands, covariates, subgroups, tables, figures, and acceptance criteria from the active SAP revision.
+- **Resolve ambiguities before coding:** Read the SAP and existing repo code first, propose a concrete recommended default for each open branch, and ask the analyst only what remains unresolved. When extracting definitions or numbers from a local protocol, SAP, or data-dictionary PDF, verify exact page numbers, table headers, footnotes, units, and population denominators (render pages visually if text extraction garbles a table).
+- **Live on-the-fly SAP augmentation:** Analysts may amend or extend the SAP at any point during execution (e.g. adding a subgroup, sensitivity analysis, covariate, or figure). Update the SAP file directly, record a timestamped revision (`SAP-v1.1`, `SAP-v1.2`, ...) in its **SAP Amendment & Decision Log** (Contract §2E), identify only the downstream slices impacted by the change, and re-run/re-verify only those slices while preserving untouched verified outputs.
+- **Ubiquitous Language:** Enforce the study's `## Ubiquitous Language` table (column names, types, reference levels, plot colours) across SQL, R, Python, Stata, SAS, tables, and figures. Flag synonym drift immediately.
 
 ## §2. The 7-Rung Decision Ladder & Safety Boundary
 
@@ -20,7 +20,7 @@ Before adding code, abstractions, or dependencies, climb Rungs 1–7 and stop at
 4. **Native Data Verb:** Covered by native `dplyr`/`data.table`/`polars`/`pandas`/SQL window & join verbs?
 5. **Installed Package:** Solved by a dependency already in the project lockfile?
 6. **One Clear Pipeline:** Flat, readable sequence of named transforms over pass-through wrappers?
-7. **Deep Module:** When logic is genuinely complex (drug-era collapsing, person-time splitting, phenotype parsing), isolate it in one cohesive pure function with a small explicit signature.
+7. **Deep Module:** When logic is genuinely complex (interval/episode collapsing, person-time splitting, phenotype or survey-weight parsing), isolate it in one cohesive pure function with a small explicit signature.
 
 **Safety Boundary (Never Be Lazy Here):**
 Never skip enabled sensitive-data boundaries, explicit join cardinality & unmatched-row checks, ingest date/type/ID parsing, denominator/attrition reconciliation, missingness accounting, disclosure control, or reproducible RNG seeds.

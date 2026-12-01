@@ -8,6 +8,7 @@ Compact standard structures for Full-tier tasks (Advisory and Trivial tiers foll
 
 ```markdown
 - **Goal:** <1–2 sentences restating the objective in your own words>
+- **SAP Reference:** `<sap_path (revision ID) | To be scaffolded | N/A>`
 - **Profile Chain:** `<e.g. ws -> my-study -> user -> default>` (`<design>`, `<data_source>`, `<reporting_guideline>`)
 - **Sensitive Mode:** `<Off | Active (sensitive-mode.md) | Pending>`
 - **Plan:** <Smallest verifiable sequence of steps>
@@ -55,10 +56,10 @@ One synthetic case per boundary rule (full matrix for new cohort builders; targe
 | --- | --- | --- | --- |
 | `T01` | Event on `index_date` (day 0) | Included / Excluded per spec | `<` vs `<=` and zero-length FU rule |
 
-### §2E. Decision Log (SAP Deviation & Design Trail)
+### §2E. SAP Amendment & Decision Log
 
-| Date | Decision | Rationale | Alternatives Considered | Source (`SAP` / `User` / `Inferred`) |
-| --- | --- | --- | --- | --- |
+| SAP Rev | Date | Decision / Amendment | Rationale | Impacted Slices | Source (`SAP` / `User` / `Inferred`) |
+| --- | --- | --- | --- | --- | --- |
 
 ---
 
@@ -130,13 +131,15 @@ One synthetic case per boundary rule (full matrix for new cohort builders; targe
 
 ---
 
-## §7. Orchestration Summary Block (Multi-Step / Complex Sub-Agent Runs)
+## §7. Orchestration Summary Block (Multi-Step / SAP Sub-Agent Runs)
 
 ```markdown
 ### Orchestration Summary
-- **Mode & Host:** `<Partition | Pipeline | Race/Multi-Lens>` on `<Antigravity | Claude Code | Codex | Other>`
+- **SAP Reference & Shape:** `<sap_path (rev)>` | `<Partition | Pipeline | Race/Multi-Lens>` on `<Antigravity | Claude Code | Codex | Other>` *(include race rule `first pass` / `rank all` / `best-of` if used)*
+- **Pilot / Foundation Gate:** `<Slice name, verifier verdict, and evidence before parallel fan-out — or N/A if single-wave>`
 - **Slices & Verdicts:**
-  | Slice / Stage | Owner & Model | Owned Paths | Verdict (`PASS`/`ISSUES`/`BLOCKED`) | Key Evidence |
-  | --- | --- | --- | --- | --- |
-- **Gaps / Fallbacks:** `<Any model fallback, dropout, or unverified slice — never count a gap as PASS>`
+  | Slice / Stage | SAP Section | Worker (`epi-worker`, Model) | Verifier (`epi-verifier`, Model) | Verdict (`PASS`/`ISSUES`/`BLOCKED`) | Key Evidence |
+  | --- | --- | --- | --- | --- | --- |
+- **Issues / Gaps / Fallbacks:** `<One-liner per proven issue, retry/fallback, or explicit Gap — never count a gap as PASS>`
+- **User Decisions Needed:** `<Only real SAP/analytical decisions or unresolved blockers, or None>`
 ```

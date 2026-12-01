@@ -1,13 +1,15 @@
 ---
 name: epi-setup
 description: >-
-  Configure, switch, clone, or export study profiles for epi-stack, including study design
-  (case studies, case-control, cohort, cross-sectional, self-controlled, target trial,
-  prediction), data source, coding system (e.g. ICD-10-AM/PBS, ICD-10-CM/RxNorm, SNOMED),
-  language stack (R, Python, or Python+R split), variable glossary with reference levels
-  and plot colours, review models, and optional sensitive-data mode. Automatically activate
-  when the user asks to configure epi-stack for a study/project, switch or manage study
-  profiles, define a study glossary, or enable/disable sensitive data mode.
+  Configure, switch, clone, or export study profiles for epi-stack for any epidemiology,
+  biostatistics, or data-science project: Statistical Analysis Plan (SAP) path, study
+  design (case studies, case-control, cohort, cross-sectional, self-controlled, target
+  trial, prediction, surveillance, spatial, graph/network), data source, optional coding
+  system, language stack (R, Python, or Python+R split), variable glossary with reference
+  levels and plot colours, orchestration/review models, and optional sensitive-data mode.
+  Automatically activate when the user asks to configure epi-stack for a study/project,
+  switch or manage study profiles, define a study glossary, or enable/disable sensitive
+  data mode.
 ---
 
 # Epi Setup (Plug-and-Play Study Customiser)
@@ -35,14 +37,14 @@ Use the host's structured question tool (or concise numbered plain-text question
    - Named reusable study profile (`~/.epi-stack/studies/<slug>.md`)
    - Global user default (`~/.epi-stack/user-profile.md`)
 2. **Study Design (`design`):** `observational-cohort`, `case-report`, `case-series`, `qualitative-case-study`, `case-control`, `nested-case-control`, `case-cohort`, `cross-sectional`, `self-controlled-case-series`, `case-crossover`, `target-trial`, `clinical-prediction`, `descriptive-surveillance`, `environmental-spatial`, `rct-secondary`, `graph-network`, `custom`. Read the matching entry in [study-designs.md](../../references/study-designs.md) for sampling, variants, and reporting. Existing `sccs-case-crossover` profiles remain valid.
-3. **Data Source (`data_source`):** `ehr` | `claims-admin` | `registry` | `trial` | `survey` | `omics` | `linked` | `knowledge-graph` | `custom`
+3. **Data Source (`data_source`):** `registry` | `survey` | `ehr` | `claims-admin` | `trial` | `surveillance` | `spatial` | `omics` | `linked` | `network-graph` | `custom` *(legacy `knowledge-graph` also supported)*
 4. **Optional Sensitive Data Mode (`sensitive_mode`):**
    - `off` *(Recommended default for public, synthetic, or already-cleared data — zero gate prompts)*
    - `ask-before-access` *(Opt-in: asks Yes/No once per chat before touching data, outputs, or folders)*
    - `always-sensitive` *(Opt-in: enforces `references/sensitive-mode.md` automatically on every data task)*
 
-**Round 2 — Languages, Jurisdiction, Safeguard Details, Glossary & Visual Style:**
-- Confirm `languages` (`R`, `Python`, **`Python + R` [Python for wrangling/ETL, R for graphs]**, `SQL`, `Stata`, `SAS`), `coding_jurisdiction`, `reporting_guideline` (`design-specific` by default, or explicit e.g. `STROBE`, `RECORD-PE`, `TARGET`, `TRIPOD+AI`, `CONSORT`, `CARE`, `SRQR`), `protocol_sap_path`, and `locale`.
+**Round 2 — SAP, Languages, Optional Coding System, Safeguard Details, Glossary & Visual Style:**
+- Confirm `sap_path` (path to existing Statistical Analysis Plan or default `sap.md`), `languages` (`R`, `Python`, **`Python + R` [Python for wrangling/ETL, R for graphs]**, `SQL`, `Stata`, `SAS`), optional `coding_jurisdiction` (`none` unless relevant), `reporting_guideline` (`design-specific` by default, or explicit e.g. `STROBE`, `RECORD`, `TARGET`, `TRIPOD+AI`, `CONSORT`, `CARE`, `SRQR`), and `locale`.
 - If `sensitive_mode` is `ask-before-access` or `always-sensitive` (or a custodian rule applies), capture `protected_paths` and `disclosure_rule` (threshold, rounding, secondary suppression, custodian).
 - Capture key `## Ubiquitous Language` entries (identifier, type/units, ref level/plot colour, operational definition) and target journal/diagram house style.
 
@@ -60,7 +62,7 @@ Copy the exact headings of [default-profile.md](../../references/default-profile
 | `ehr` / `claims-admin` / `linked` | An absent record can reflect incomplete capture. For medicines identify what each record captures (order, dispensing, administration) and its observation window. Label estimates from prescribing-only EHRs as recorded prescribing (e.g. active orders in a cross-section or prescribing continuity in a cohort). For dispensing data specify supply source and validate any duration assumptions. For linked data retain event types and linkage coverage. Check registration, inpatient capture, and truncation where relevant. |
 | `survey` | Identify probability or convenience sampling. For probability samples use supplied weights, strata, and PSUs, with finite-population corrections when appropriate. For subgroups use survey-domain estimation. |
 | `omics` | Multiple-testing control (FDR/Bonferroni); population stratification / batch-effect checks; MR instrument assumptions if causal. |
-| `graph-network` / `knowledge-graph` | Canonical string entity IDs; zero orphan edges; explicit multi-edge/self-loop and temporal validity rules; training-graph-only embeddings/features and inverse-edge fold alignment in link prediction; hub-normalised bipartite projections. |
+| `graph-network` / `network-graph` | Canonical string entity IDs; zero orphan edges; explicit multi-edge/self-loop and temporal validity rules; training-graph-only embeddings/features and inverse-edge fold alignment in link prediction; hub-normalised bipartite projections. |
 | `ICD-10-AM/ACHI/PBS/MBS` | Preserve leading zeros; track ICD-10-AM/ACHI edition & PBS item-code changes; check under-co-payment capture from 1 April 2012 and inpatient/private coverage for the extract. For PBS supply assumptions check applicable item/schedule metadata and effective dates. Quantity and authorised repeats alone do not define days supplied. |
 | `ICD-10-CM/NDC/RxNorm` | Preserve leading zeros in NDC/ICD-9 (`"038"`); guard Oct-2015 ICD-9→10 transition; verify days-supply & negative/zero fills in claims. |
 | `SNOMED/dm+d` | Track SNOMED CT release/refset version and inactive concepts; map dm+d VMP/AMP/VTM hierarchy consistently across primary/secondary care. |

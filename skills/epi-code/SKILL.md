@@ -3,8 +3,8 @@ name: epi-code
 description: >-
   Write, refactor, test, optimise, and debug data-analysis code and ETL pipelines in R,
   Python, SQL, Stata, or SAS: data cleaning, joins/merges, deduplication, date/timezone
-  parsing, recoding, reshaping, drug-era collapsing, notebooks/Quarto/R Markdown, unit
-  tests, slow or memory-heavy scripts, errors, and unexpected row counts. Automatically
+  parsing, recoding, reshaping, interval/episode collapsing, notebooks/Quarto/R Markdown,
+  unit tests, slow or memory-heavy scripts, errors, and unexpected row counts. Automatically
   activate for data wrangling, pipeline engineering, or refactoring/debugging analytical or
   data code (not general software unrelated to data analysis).
 ---
@@ -19,7 +19,7 @@ Apply the 7-Rung Decision Ladder, Minimal Files & Dedicated Directories (`inputs
 - **Observation key:** Use the active design spec before deduplicating. A person may legitimately contribute to several matched risk sets, waves, or episodes; preserve valid repeat observations and test duplicate records within the actual unit key.
 - **Joins:** Assert cardinality AND unmatched rows explicitly — R `dplyr::left_join(..., relationship = "many-to-one", unmatched = "error")` (when every row must match); Python `pandas.merge(..., validate="m:1")` / `polars.join(..., validate="m:1")`; SQL pre-aggregate or assert `COUNT(*) = COUNT(DISTINCT key)`; Stata `merge m:1` asserts natively; SAS `DATA ... MERGE` logs only a `NOTE` on many-to-many so verify keys explicitly with `PROC SORT NODUPKEY` or `PROC SQL`.
 - **Dates & Timezones:** Never rely on `as.Date(POSIXct)` default UTC (causes off-by-one shifts in local timezones like AEST/AEDT — pass `tz` explicitly); verify numeric date origins when importing (SAS/Stata `1960-01-01`, R `1970-01-01`, Excel `1899-12-30`).
-- **Types, Labels & Leading Zeros:** Read IDs, ICD/NDC/ATC/PBS codes, and postcodes explicitly as character/string (never let `readr` `guess_max` or Excel/pandas coerce `"038"` or `"0800"` to numeric); explicitly convert `haven` labelled vectors (`as_factor()` / `zap_labels()`) rather than mixing underlying codes and labels.
+- **Types, Labels & Leading Zeros:** Read IDs, geographic/postcode/FIPS codes, and clinical/classification codes explicitly as character/string (never let `readr` `guess_max` or Excel/pandas coerce `"038"` or `"0800"` to numeric); explicitly convert `haven` labelled vectors (`as_factor()` / `zap_labels()`) rather than mixing underlying codes and labels.
 - **Reproducibility, Environments & RNG:** Use project-relative paths (`here::here()`, `pathlib.Path`). For R, identify the R executable, `.libPaths()`, project launcher, and `renv.lock` before installing anything (`--vanilla` skips `.Rprofile`/`renv`, so activate the intended library explicitly; never mix packages across R versions). Respect Python `uv.lock`/`pyproject.toml`/`conda` envs. Never silence warnings or drop `NA`s without logging the delta, and use parallel-safe RNG (`future.seed = TRUE` / L'Ecuyer / `numpy.random.SeedSequence`) whenever parallelising — `set.seed()` alone does not propagate to workers.
 
 ## 2. Tiered Testing (Zero Busywork)

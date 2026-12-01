@@ -18,19 +18,19 @@ Run [bootstrap.md](../../references/bootstrap.md), then read [principles.md](../
 
 ## Phase 1: Read First, Then Grill Unresolved Branches
 
-1. **Read existing evidence first:** Check `protocol_sap_path` (from the active profile) and existing repo scripts/code lists. Pre-answer settled branches and state them for confirmation rather than re-asking.
+1. **Read existing evidence first:** Check the live SAP (`sap_path` or legacy `protocol_sap_path` from the active profile) and existing repo scripts/code lists. Pre-answer settled branches and state them for confirmation rather than re-asking.
 2. **Grill only open branches, one at a time**, proposing a concrete **recommended default** for each. Use [study-designs.md](../../references/study-designs.md) for all sampling designs. For longitudinal follow-up, also resolve the applicable items below:
    - **Unit, Key & Design Anchor:** Person-level, episode-level, or cloned/sequential trial (`person_id + clone_arm`/`trial_id`)? Calendar period and linkage scope?
    - **Time Zero (`index_date`) & Delayed Entry:** Exact anchor per `design` (TTE: eligibility = assignment = follow-up start, else name design fix such as clone-censor-weight or landmark; prediction: prediction moment; registry/prevalent cohort: left truncation `(start, stop]` and age vs study-time scale; open/dynamic cohort entry/exit).
-   - **Lookback & Washout:** Exact inequalities (`[index - 365, index - 1]` vs `<= index`), continuous enrolment/EHR activity proxy, and lookback symmetry across groups (when comparing exposures).
-   - **Exposure, Code Lists & Data-Source Rules:** Record the versioned code list, grace period, new-user or prevalent-user definition, and switching and discontinuation rules. Distinguish orders, dispensings, and administrations. For dispensing data state how supply duration was obtained.
+   - **Lookback & Washout:** Exact inequalities (`[index - 365, index - 1]` vs `<= index`), continuous enrolment/observation proxy, and lookback symmetry across groups (when comparing exposures).
+   - **Exposure, Code Lists & Data-Source Rules:** Record the versioned code list or exposure definition, grace period, new-user or prevalent-user definition, and switching/discontinuation rules where applicable. When working with medication records, distinguish orders, dispensings, and administrations and state how supply duration was obtained.
    - **Outcome, Competing Risks & Validation:** Ascertainment rule, day-0 event rule (prevalent exclusion vs incident), zero-length follow-up rule (agree event ordering and time resolution before choosing an analysis convention), distinct `exit_reason ∈ {outcome, competing, admin_censor, ltfu, protocol_deviation}`, IPCW plan if censoring for protocol deviation, and outcome validation (PPV / misclassification sensitivity).
    - **Sequential Exclusion Order:** Prespecified exclusion order and reporting counts (`ELIG-01`, `ELIG-02`, ...).
 3. **Glossary sync (safe write rule):** If new canonical terms/identifiers were agreed, propose them as a diff. Write **only after user confirmation**, and **only** to `<workspace>/.agents/epi-profile.md` or `~/.epi-stack/studies/<slug>.md` — **never** edit `default-profile.md` or pollute `user-profile.md`. If no study profile exists, offer `epi-setup`.
 
-## Phase 2: Write the Study Specification
+## Phase 2: Write or Update the SAP / Study Specification
 
-Use the existing protocol/spec path. For a new file use `cohort-spec.md` for cohort builders or `study-spec.md` for other studies. Deliver Contract §2A (design-adapted table with `Code Set + Version / Source`), §2B (**Bias Guardrail Checklist**), and §2E (**Decision Log**). Also enforce all bullets under the active profile's `## Study-Specific Rules & Checks`.
+Use the active SAP (`sap_path` / `sap.md`) whenever present so all stages share one source of truth. For a standalone population spec without a full SAP, use `cohort-spec.md` for cohort builders or `study-spec.md` for other designs. Deliver Contract §2A (design-adapted table with `Code Set + Version / Source`), §2B (**Bias Guardrail Checklist**), and §2E (**SAP Amendment & Decision Log**). Also enforce all bullets under the active profile's `## Study-Specific Rules & Checks`.
 
 ## Phase 3: Tiered Synthetic Boundary Fixtures
 

@@ -4,12 +4,12 @@
 
 ## Study Identity & Design
 
-- **Study / Area of Study:** General Epidemiology & Clinical Data Science
-- **Study Design (`design`):** `observational-cohort` *(options: `observational-cohort`, `case-report`, `case-series`, `qualitative-case-study`, `case-control`, `nested-case-control`, `case-cohort`, `cross-sectional`, `self-controlled-case-series`, `case-crossover`, `target-trial`, `clinical-prediction`, `descriptive-surveillance`, `environmental-spatial`, `rct-secondary`, `graph-network`, `custom`. Existing profiles may also use `sccs-case-crossover`)*
-- **Data Source (`data_source`):** `ehr` *(options: `ehr`, `claims-admin`, `registry`, `trial`, `survey`, `omics`, `linked`, `knowledge-graph`, `custom`)*
-- **Coding Jurisdiction (`coding_jurisdiction`):** `unset` *(examples: `ICD-10-AM/ACHI/PBS/MBS`, `ICD-10-CM/NDC/RxNorm`, `SNOMED/dm+d`, `none`)*
-- **Reporting Guideline (`reporting_guideline`):** `design-specific` *(use [study-designs.md](./study-designs.md) unless a guideline is specified, e.g. `STROBE`, `RECORD`, `RECORD-PE`, `TARGET`, `TRIPOD+AI`, `CONSORT`, `CARE`, `SRQR`, `STROBE-ID`, `STARD`, `PRISMA`)*
-- **Protocol / SAP Path (`protocol_sap_path`):** `unset`
+- **Study / Area of Study:** General Epidemiology, Biostatistics & Data Science
+- **Statistical Analysis Plan (`sap_path`):** `unset` *(alias: `protocol_sap_path` — path to user-supplied SAP or project `sap.md`; sole reference point for definitions, analyses, outputs, and live user amendments)*
+- **Study Design (`design`):** `unset` *(inferred from the SAP/question via [study-designs.md](./study-designs.md) unless pinned; options: `observational-cohort`, `case-report`, `case-series`, `qualitative-case-study`, `case-control`, `nested-case-control`, `case-cohort`, `cross-sectional`, `self-controlled-case-series`, `case-crossover`, `target-trial`, `clinical-prediction`, `descriptive-surveillance`, `environmental-spatial`, `rct-secondary`, `graph-network`, `custom`. Existing profiles may also use `sccs-case-crossover`)*
+- **Data Source (`data_source`):** `unset` *(options: `registry`, `survey`, `ehr`, `claims-admin`, `trial`, `surveillance`, `spatial`, `omics`, `linked`, `network-graph`, `custom`; legacy `knowledge-graph` also supported)*
+- **Coding Jurisdiction (`coding_jurisdiction`):** `unset` *(optional — e.g. `ICD-10-AM/ACHI/PBS/MBS`, `ICD-10-CM/NDC/RxNorm`, `SNOMED/dm+d`, `none`)*
+- **Reporting Guideline (`reporting_guideline`):** `design-specific` *(use [study-designs.md](./study-designs.md) unless the SAP names a guideline, e.g. `STROBE`, `RECORD`, `TARGET`, `TRIPOD+AI`, `CONSORT`, `CARE`, `SRQR`, `STARD`, `PRISMA`)*
 - **Spelling Locale (`locale`):** `match repo`
 
 ## Data Sensitivity & Disclosure
@@ -25,9 +25,10 @@
 - **Pipeline / Runner:** Project's existing runner or minimal numbered scripts (`targets`, `Quarto`, `Snakemake`, `dbt`)
 - **Environment Lock:** Respect existing `renv.lock`, `uv.lock`, `pyproject.toml`, or `conda` env.
 - **Seed Convention:** Explicit integer seed documented per stochastic step; use parallel-safe RNG (`future.seed` / L'Ecuyer / `SeedSequence`) when parallelising.
-- **Dedicated Project Directories (`project_layout`):** Keep new projects flat with minimal files and 4 dedicated directories (honour an existing repo's layout if already established):
+- **Dedicated Project Directories (`project_layout`):** Keep new projects flat with minimal files, one live SAP (`sap.md`), and 4 dedicated directories (honour an existing repo's layout if already established):
+  - `sap.md` — live Statistical Analysis Plan & Amendment / Decision Log (or pointer to the analyst's supplied SAP)
   - `inputs/` — read-only raw extracts & versioned code lists (never overwritten)
-  - `preprocessing/` — cohort/sample definition, ETL/cleaning & boundary tests
+  - `preprocessing/` — cohort/sample/network definition, ETL/cleaning & boundary tests
   - `analysis/` — statistical modelling, weighting/matching, figure & diagram scripts
   - `outputs/` — derived datasets, tables, figures, editorial HTML/SVG diagrams & provenance logs
 
@@ -53,9 +54,9 @@
 
 ## Sub-Agent Orchestration & Adversarial Review Preferences
 
-- **Orchestration Mode (`orchestration_mode`):** `auto` *(options: `auto` = engage sub-agent orchestration automatically on multi-step or high-complexity tasks per [orchestration.md](./orchestration.md); `manual` = run single-threaded unless explicitly requested)*
+- **Orchestration Mode (`orchestration_mode`):** `auto` *(options: `auto` = engage `pstack-swarm`-style sub-agent orchestration automatically on SAP-driven, multi-step, or high-complexity tasks per [orchestration.md](./orchestration.md) using reusable `epi-worker` and `epi-verifier` agents; `manual` = run single-threaded unless explicitly requested)*
 - **Worker Model Pool (`worker_models`):** `auto-medium` *(resolves harness- and subscription-appropriate medium-tier workers: Gemini 4 Hydrogen Medium, latest Claude Sonnet Medium, and/or latest Codex Luna Medium — verified live per host before pinning; set explicit slugs or `inherit` to override)*
-- **Default Sub-Agent Mode (`subagent_mode`):** `economical` *(options: `economical` = harness medium-tier / same-model sub-agents with sequential fallback, or `multi-model` = cross-model delegation when supported by the host)*
+- **Default Sub-Agent Mode (`subagent_mode`):** `economical` *(options: `economical` = harness medium-tier / same-model sub-agents with sequential fallback, or `multi-model` = distinct model families for execution vs verification when supported by the host)*
 - **Review Model (`review_model`):** `unset` *(set only to a live model slug verified in the current host during `epi-setup`)*
 - **Review Lenses (`review_lenses`):** `spec`, `method`, `data`, `bloat`
 

@@ -1,7 +1,7 @@
 {
   "name": "epi-stack",
-  "description": "Agent-agnostic skills for epidemiological study design, cohort/case-control/cross-sectional sampling, graph engineering, Python/R research coding, statistical analysis, publication figures and editorial diagrams, multi-agent orchestration, adversarial review, and opt-in sensitive-data safeguards.",
-  "version": "1.5.0",
+  "description": "Agent-agnostic skills and reusable sub-agents for epidemiologists, data analysts, data scientists, and biostatisticians: SAP-driven multi-agent orchestration with live on-the-fly amendments, observational study designs, Python/R research coding, graph engineering, statistical modelling, publication figures and editorial diagrams, adversarial review, and opt-in sensitive-data safeguards.",
+  "version": "1.6.0",
   "author": {
     "name": "Brayden Gibson"
   },
@@ -12,12 +12,14 @@
   "keywords": [
     "epidemiology",
     "biostatistics",
+    "data-analysis",
     "data-science",
+    "statistical-analysis-plan",
     "cohorts",
     "case-control",
     "cross-sectional",
     "graph-engineering",
-    "knowledge-graphs",
+    "networks",
     "target-trial-emulation",
     "data-visualization",
     "diagrams",
