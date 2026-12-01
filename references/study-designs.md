@@ -54,7 +54,7 @@ Report prevalence and uncertainty, or specify a prevalence difference, prevalenc
 
 ## Other existing profiles
 
-For `target-trial` and `clinical-prediction`, retain the protocol and validation fields in [output-contracts.md](./output-contracts.md) and record any underlying sampling design. For `descriptive-surveillance`, specify the population under surveillance, case definition, period, reporting coverage/delay, and count or rate denominator. For `environmental-spatial` and `rct-secondary`, retain the existing design checks in [epi-setup](../skills/epi-setup/SKILL.md).
+For `target-trial` and `clinical-prediction`, retain the protocol and validation fields in [output-contracts.md](./output-contracts.md) and record any underlying sampling design. For `descriptive-surveillance`, specify the population under surveillance, case definition, period, reporting coverage/delay, and count or rate denominator. For `graph-network` (knowledge graphs, DDI/pharmacovigilance networks, patient-provider or contact networks), define node/edge ontology, canonical IDs, directionality, temporal validity, and leakage-free train/test graph splits per [epi-graph](../skills/epi-graph/SKILL.md). For `environmental-spatial` and `rct-secondary`, retain the existing design checks in [epi-setup](../skills/epi-setup/SKILL.md).
 
 ## Reporting and methods sources
 

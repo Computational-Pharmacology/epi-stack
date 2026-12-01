@@ -72,6 +72,15 @@ One synthetic case per boundary rule (full matrix for new cohort builders; targe
 
 ---
 
+## §3b. Graph Engineering & Network Contract (`epi-graph`)
+
+- **Schema & Ontology:** Node types + canonical ID namespaces, edge types, directionality, self-loop/multi-edge collapsing policy, weight semantics, and temporal validity window.
+- **Structural Invariants & Reconciliation:** Node/edge counts before and after deduplication/filtering/projection, orphan-edge check (`0`), self-loop & parallel-edge counts, connected components, isolated nodes, and degree quantiles (`min / median / p95 / max`).
+- **Analytics / Graph ML Leakage Audit (when applicable):** Bipartite projection weighting, temporal or inductive split definition, confirmation that embeddings/centrality/negative sampling used the training graph only, inverse-edge fold alignment, and warm-start vs cold-start metrics (AUROC + AUPRC / Hits@K).
+- **Provenance:** Builder/model script paths, graph library versions, seed(s), and disclosure check (if sensitive/custodian data applies).
+
+---
+
 ## §4. Visualisation & Diagram Contract (`epi-viz`)
 
 - **Objective & Estimand / Message:** Reader takeaway + exact statistic plotted (for data graphs) or visual grammar chosen (for schematics: DAG, CONSORT/STROBE, timeline, data-flow).
@@ -117,4 +126,17 @@ One synthetic case per boundary rule (full matrix for new cohort builders; targe
 
 ### Dropped & Coverage Limits
 - Count of unverified or cosmetic items dropped, plus explicit coverage limits.
+```
+
+---
+
+## §7. Orchestration Summary Block (Multi-Step / Complex Sub-Agent Runs)
+
+```markdown
+### Orchestration Summary
+- **Mode & Host:** `<Partition | Pipeline | Race/Multi-Lens>` on `<Antigravity | Claude Code | Codex | Other>`
+- **Slices & Verdicts:**
+  | Slice / Stage | Owner & Model | Owned Paths | Verdict (`PASS`/`ISSUES`/`BLOCKED`) | Key Evidence |
+  | --- | --- | --- | --- | --- |
+- **Gaps / Fallbacks:** `<Any model fallback, dropout, or unverified slice — never count a gap as PASS>`
 ```

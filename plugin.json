@@ -1,16 +1,16 @@
 {
   "name": "epi-stack",
   "displayName": "Epi Stack",
-  "version": "1.4.0",
-  "description": "Agent-agnostic skills for epidemiological study design (case studies, cohorts, case-control, nested case-control, case-cohort, cross-sectional, self-controlled), Python/R research coding, statistical analysis, publication figures and editorial diagrams, adversarial review, and opt-in sensitive-data safeguards.",
+  "version": "1.5.0",
+  "description": "Agent-agnostic skills for epidemiological study design, cohort/case-control/cross-sectional sampling, graph engineering, Python/R research coding, statistical analysis, publication figures and editorial diagrams, multi-agent orchestration, adversarial review, and opt-in sensitive-data safeguards.",
   "author": {
     "name": "Brayden Gibson"
   },
   "homepage": "https://github.com/Computational-Pharmacology/epi-stack",
   "repository": "https://github.com/Computational-Pharmacology/epi-stack",
   "suggestedPrompts": [
-    "Set up epi-stack for my study design, data source, glossary, and optional sensitive-data mode",
-    "Define a new-user cohort, matched case-control, or cross-sectional study with boundary tests and participant flow",
-    "Review this study spec, cohort, and analysis script for spec conformance, epi bias, silent data bugs, and code bloat"
+    "Set up epi-stack for my study design, Python+R stack, glossary, and optional sensitive-data mode",
+    "Define a cohort, case-control, cross-sectional, or graph pipeline with boundary tests and participant flow",
+    "Orchestrate an end-to-end analysis across preprocessing, modelling/graph ML, publication figures, and adversarial review"
   ]
 }

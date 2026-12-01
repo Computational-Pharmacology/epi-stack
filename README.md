@@ -38,7 +38,7 @@ Try *"Plan a cross-sectional study of prescribing prevalence"*, *"Design a neste
 
 ---
 
-## Quick Start (3 Steps)
+## Quick Start
 
 ### 1. Works Out of the Box — Optional Study Customisation
 Neutral defaults live in `references/default-profile.md`. To configure your study design, data source, coding system, language stack, variable glossary, house visual style, or optional sensitive-data mode, just ask:
@@ -49,7 +49,14 @@ Neutral defaults live in `references/default-profile.md`. To configure your stud
 - **Single-language analysts** stay in their chosen language (R, Python, SQL, Stata, or SAS).
 - **Analysts using both Python and R** default automatically to **Python** (`polars` / `pandas` / `duckdb`) for data wrangling, ETL, and preprocessing (`preprocessing/`), and **R** (`ggplot2` + `cairo_pdf`/`svglite`) for graphs and publication figures (`analysis/`), exchanging clean Parquet/CSV tables through `outputs/`.
 
-### 3. Just Ask Naturally (How Auto-Triggering Works)
+### 3. Complexity-Aware Sub-Agent Orchestration (Antigravity, Claude Code & Codex)
+Simple single-stage requests run straight in-thread with zero overhead. When a task spans multiple stages or has high complexity, **`epi-mode`** automatically acts as an orchestrator ([references/orchestration.md](./references/orchestration.md)), breaking the work into disjoint slices (similar to `pstack-swarm`) and delegating to medium-tier workers matched to your active harness and subscription:
+- **Google Antigravity:** Gemini 4 Hydrogen (Medium), latest Claude Sonnet (Medium), and latest Codex Luna (Medium) when entitled — verified live via `swarm` / `invoke_subagent`.
+- **Claude Code:** Latest Claude Sonnet (Medium) via native parallel `Agent` sub-agents.
+- **OpenAI Codex:** Latest Codex Luna (Medium) via native parallel Codex sub-agents.
+- **Other hosts / single-agent mode:** Clean sequential fallback with zero errors.
+
+### 4. Just Ask Naturally (How Auto-Triggering Works)
 No slash commands required — any Agent-Skills-compatible assistant matches your prompt against each skill's description automatically:
 - **Single-stage tasks** (defining a cohort, selecting controls, planning a cross-section, debugging a join, fitting a model, making a plot/diagram, auditing a script) activate the matching specialist directly.
 - **Multi-stage tasks** spanning two or more stages (e.g. *"build the cohort, fit the Cox model, and plot KM curves"*) activate **`epi-mode`** to orchestrate them together.
@@ -78,9 +85,10 @@ To keep studies readable and avoid file sprawl, new projects use minimal cohesiv
 | Skill | Purpose | Example Prompts That Auto-Trigger It |
 | --- | --- | --- |
 | **`epi-setup`** | Creates, lists, switches, clones, or exports portable study profiles (`design` across 17 values, `data_source`, `coding_jurisdiction`, `languages` / Python+R split, glossary, visual style, optional sensitive-data mode, and review preferences). | *"Set up epi-stack for my EHR study"*, *"Switch to the my-study profile"*, *"Turn on sensitive data mode"* |
-| **`epi-mode`** | Orchestrates end-to-end workflows spanning 2+ distinct stages (e.g. sampling/cohort + modelling + figures), keeping your study profile, language split, and verification consistent across stages. | *"Define the new-user cohort, run the survival model, and make the publication figures"*, *"Reproduce the full analysis"* |
+| **`epi-mode`** | Orchestrates multi-stage or high-complexity workflows spanning 2+ distinct stages or parallel slices. Automatically switches into orchestrator mode on complex tasks, partitioning work across harness-appropriate medium-tier sub-agents (Gemini Hydrogen Medium, latest Claude Sonnet Medium, latest Codex Luna Medium) per [orchestration.md](./references/orchestration.md). | *"Define the new-user cohort, run the survival model, and make the publication figures"*, *"Reproduce the full analysis"* |
 | **`epi-cohort`** | Defines study populations, case selection, sampling frames, eligibility, and design-specific participant flow across case reports/series, qualitative cases, cohorts, case-control, nested case-control, case-cohort, cross-sectional, self-controlled, and target-trial designs. | *"Define a new-user cohort with 365-day washout"*, *"Design a nested case-control study"*, *"Plan a repeated cross-sectional prevalence study"* |
 | **`epi-code`** | Writes, refactors, tests, optimises, and debugs R, Python, SQL, Stata, or SAS pipelines (defaulting to Python for wrangling when Python + R are both used). Respects design-specific observation keys, the 7-Rung Ladder, strict join/date/leading-zero/RNG guards, tiered testing, and 4-phase root-cause debugging. | *"Debug why my left_join duplicated rows"*, *"Refactor this Python/SQL cleaning pipeline"*, *"Write unit tests for my drug-era collapsing function"* |
+| **`epi-graph`** | Designs, builds, validates, queries, and models biomedical knowledge graphs, DDI/pharmacovigilance networks, patient-provider/contact networks, bipartite/heterogeneous graphs, Neo4j/Cypher, NetworkX/igraph, and leakage-free graph ML / GNN / link prediction. | *"Build a drug-drug interaction knowledge graph with temporal splits"*, *"Validate this Neo4j/NetworkX patient-provider network"*, *"Train a leakage-free GNN link predictor"* |
 | **`epi-analysis`** | Plans, implements, interprets, and reconciles case narratives/series, qualitative evidence, cross-sectional prevalence, matched case-control/case-cohort, regression, survival/competing risks, IPTW/g-methods, prediction/ML with CV, MI, complex surveys, power, and meta-analysis. | *"Fit a Fine-Gray competing risks model"*, *"Check IPTW covariate balance and ESS"*, *"Analyse this case-cohort subcohort with Prentice weights"* |
 | **`epi-viz`** | Designs, codes, and visually inspects both **statistical figures** (defaulting to R `ggplot2` when Python + R are both used: KM/Aalen-Johansen CIF with risk tables, log-axis forest plots with CI arrows, Love plots, calibration & decision curves, survey prevalence plots) and **editorial HTML/SVG schematics** (CONSORT/STROBE flow diagrams, causal DAGs, clinical case timelines, study-design timelines, data-linkage diagrams). | *"Plot a Kaplan-Meier curve with an aligned risk table"*, *"Make a publication-ready forest plot"*, *"Draw an editorial STROBE flowchart or causal DAG"* |
 | **`epi-review`** | Read-only, evidence-only adversarial audit across four configurable lenses: `spec` (code/narrative vs spec conformance), `method` (sampling, denominator, bias & structural positivity), `data` (silent join/date/type/credential/disclosure bugs), and `bloat` (unneeded wrappers/packages/file sprawl). Runs locally or via host sub-agents / multi-model review when supported. | *"Review this cohort script for immortal time bias"*, *"Audit my pipeline for silent data bugs and bloat"*, *"Is this case-control analysis right?"* |

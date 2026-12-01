@@ -8,7 +8,7 @@ description: >-
   editorial HTML/SVG schematics (CONSORT/STROBE and sampling-flow diagrams, clinical case
   timelines, causal DAGs, study-design timelines, data-linkage and pipeline diagrams).
   Automatically activate for plotting, charting, diagramming, or fixing figure layout and
-  styling.
+  styling; use epi-graph for building, querying, or modelling graph/network data structures.
 ---
 
 # Epi Viz (Publication Figures & Editorial Diagrams)

@@ -5,8 +5,8 @@
 ## Study Identity & Design
 
 - **Study / Area of Study:** General Epidemiology & Clinical Data Science
-- **Study Design (`design`):** `observational-cohort` *(options: `observational-cohort`, `case-report`, `case-series`, `qualitative-case-study`, `case-control`, `nested-case-control`, `case-cohort`, `cross-sectional`, `self-controlled-case-series`, `case-crossover`, `target-trial`, `clinical-prediction`, `descriptive-surveillance`, `environmental-spatial`, `rct-secondary`, `custom`. Existing profiles may also use `sccs-case-crossover`)*
-- **Data Source (`data_source`):** `ehr` *(options: `ehr`, `claims-admin`, `registry`, `trial`, `survey`, `omics`, `linked`, `custom`)*
+- **Study Design (`design`):** `observational-cohort` *(options: `observational-cohort`, `case-report`, `case-series`, `qualitative-case-study`, `case-control`, `nested-case-control`, `case-cohort`, `cross-sectional`, `self-controlled-case-series`, `case-crossover`, `target-trial`, `clinical-prediction`, `descriptive-surveillance`, `environmental-spatial`, `rct-secondary`, `graph-network`, `custom`. Existing profiles may also use `sccs-case-crossover`)*
+- **Data Source (`data_source`):** `ehr` *(options: `ehr`, `claims-admin`, `registry`, `trial`, `survey`, `omics`, `linked`, `knowledge-graph`, `custom`)*
 - **Coding Jurisdiction (`coding_jurisdiction`):** `unset` *(examples: `ICD-10-AM/ACHI/PBS/MBS`, `ICD-10-CM/NDC/RxNorm`, `SNOMED/dm+d`, `none`)*
 - **Reporting Guideline (`reporting_guideline`):** `design-specific` *(use [study-designs.md](./study-designs.md) unless a guideline is specified, e.g. `STROBE`, `RECORD`, `RECORD-PE`, `TARGET`, `TRIPOD+AI`, `CONSORT`, `CARE`, `SRQR`, `STROBE-ID`, `STARD`, `PRISMA`)*
 - **Protocol / SAP Path (`protocol_sap_path`):** `unset`
@@ -51,9 +51,11 @@
 - **Typography & Export:** Sans-serif, >= 8 pt at print size; single-column ~85 mm, double-column ~175 mm; 300+ DPI PNG + embedded-font vector PDF/SVG (`cairo_pdf`/`svglite`, matplotlib `fonttype = 42`); self-contained static HTML + inline SVG for conceptual schematics.
 - **Defaults:** Direct labels over distant legends; visible uncertainty bands/CIs matching reported tables; aligned risk tables under survival/CIF curves; no dual y-axes unless justified.
 
-## Sub-Agent & Adversarial Review Preferences
+## Sub-Agent Orchestration & Adversarial Review Preferences
 
-- **Default Sub-Agent Mode (`subagent_mode`):** `economical` *(options: `economical` = same-model sub-agents or sequential fallback, or `multi-model` = cross-model delegation when supported by the host)*
+- **Orchestration Mode (`orchestration_mode`):** `auto` *(options: `auto` = engage sub-agent orchestration automatically on multi-step or high-complexity tasks per [orchestration.md](./orchestration.md); `manual` = run single-threaded unless explicitly requested)*
+- **Worker Model Pool (`worker_models`):** `auto-medium` *(resolves harness- and subscription-appropriate medium-tier workers: Gemini 4 Hydrogen Medium, latest Claude Sonnet Medium, and/or latest Codex Luna Medium — verified live per host before pinning; set explicit slugs or `inherit` to override)*
+- **Default Sub-Agent Mode (`subagent_mode`):** `economical` *(options: `economical` = harness medium-tier / same-model sub-agents with sequential fallback, or `multi-model` = cross-model delegation when supported by the host)*
 - **Review Model (`review_model`):** `unset` *(set only to a live model slug verified in the current host during `epi-setup`)*
 - **Review Lenses (`review_lenses`):** `spec`, `method`, `data`, `bloat`
 
