@@ -2,37 +2,37 @@
 name: epi-setup
 description: >-
   Configure, switch, clone, or export study profiles for epi-stack, including study design,
-  data source, coding system (e.g. ICD-10-AM/PBS, ICD-10-CM/RxNorm, SNOMED), variable
-  glossary with reference levels and plot colours, review models, and optional sensitive-data
-  mode. Automatically activate when the user asks to configure epi-stack for a study/project,
-  switch or manage study profiles, define a study glossary, or enable/disable sensitive data
-  mode.
+  data source, coding system (e.g. ICD-10-AM/PBS, ICD-10-CM/RxNorm, SNOMED), language stack
+  (R, Python, or Python+R split), variable glossary with reference levels and plot colours,
+  review models, and optional sensitive-data mode. Automatically activate when the user asks
+  to configure epi-stack for a study/project, switch or manage study profiles, define a
+  study glossary, or enable/disable sensitive data mode.
 ---
 
 # Epi Setup (Plug-and-Play Study Customiser)
 
-Create, switch, or update portable study profiles outside the plugin directory (`~/.gemini/config/epi-stack/` or `<workspace>/.agents/epi-profile.md`) so plugin updates never overwrite user studies and `references/default-profile.md` stays neutral.
+Create, switch, or update portable study profiles outside the skill repository (`~/.epi-stack/` or `<workspace>/.agents/epi-profile.md`) so updates never overwrite user studies and `references/default-profile.md` stays neutral.
 
 ## Step 1: Resolve Mode & Safety Check
 
 First check if the user asked for a study-management action:
-- **`list`**: List `~/.gemini/config/epi-stack/user-profile.md`, all `~/.gemini/config/epi-stack/studies/*.md`, and `<workspace>/.agents/epi-profile.md` (if a workspace is active), showing each profile's `design`, `data_source`, `sensitive_mode`, and `extends`. Stop after listing.
-- **`use <slug>`**: Verify `~/.gemini/config/epi-stack/studies/<slug>.md` exists (if missing, offer `clone` or interactive setup). Write `<workspace>/.agents/epi-profile.md` starting with `extends: <slug>` (preserving any existing workspace glossary/overrides).
-- **`clone <slug> <new>`**: Copy `~/.gemini/config/epi-stack/studies/<slug>.md` to `studies/<new>.md` and open for edits.
+- **`list`**: List `~/.epi-stack/user-profile.md`, all `~/.epi-stack/studies/*.md`, and `<workspace>/.agents/epi-profile.md` (if a workspace is active), showing each profile's `design`, `data_source`, `languages`, `sensitive_mode`, and `extends`. Stop after listing.
+- **`use <slug>`**: Verify `~/.epi-stack/studies/<slug>.md` exists (if missing, offer `clone` or interactive setup). Write `<workspace>/.agents/epi-profile.md` starting with `extends: <slug>` (preserving any existing workspace glossary/overrides).
+- **`clone <slug> <new>`**: Copy `~/.epi-stack/studies/<slug>.md` to `~/.epi-stack/studies/<new>.md` and open for edits.
 - **`export`**: Copy the resolved study profile (excluding personal paths/model pins) to `<workspace>/.agents/epi-profile.md` for co-authors.
-- **`quick`**: Run the safety check below first (honouring `ask-before-access` if already set). Inspect top-level filenames only (never file contents) to infer language/runner markers, and write `<workspace>/.agents/epi-profile.md` with no further setup questions.
+- **`quick`**: Run the safety check below first (honouring `ask-before-access` if already set). Inspect top-level filenames only (never file contents) to infer language/runner markers (if both Python and R markers are present, set `languages: Python + R` with Python for wrangling and R for graphs), and write `<workspace>/.agents/epi-profile.md` with no further setup questions.
 
 **Safety check before listing workspace filenames:** Run [bootstrap.md](../../references/bootstrap.md) §2. If `sensitive_mode` is active (or the user mentions confidential/protected records), do NOT enumerate a mixed or protected project root; inspect only a user-named code-only directory or ask the user for their stack directly.
 
 ## Step 2: Two-Round Setup Interview (Interactive Mode)
 
-Use `ask_question` for discrete choices and brief follow-ups for study specifics. Default `subagent_mode` silently to `economical` unless the user asks to configure multi-model review (if they do, call `swarm(action="models", all=true)` *after* they request it and never write an unverified model slug).
+Use the host's structured question tool (or concise numbered plain-text questions) for discrete choices and brief follow-ups for study specifics. Default `subagent_mode` silently to `economical` unless the user asks to configure multi-model review (if they do, list live models supported by the current host *after* they request it and never write an unverified model slug).
 
 **Round 1 — Scope, Orthogonal Design Knobs & Optional Safeguards:**
 1. **Profile destination:**
    - Workspace study profile (`<workspace>/.agents/epi-profile.md` — recommended for a project/paper; optionally `extends: <slug>`)
-   - Named reusable study profile (`~/.gemini/config/epi-stack/studies/<slug>.md`)
-   - Global user default (`~/.gemini/config/epi-stack/user-profile.md`)
+   - Named reusable study profile (`~/.epi-stack/studies/<slug>.md`)
+   - Global user default (`~/.epi-stack/user-profile.md`)
 2. **Study Design (`design`):** `observational-cohort` | `target-trial` | `clinical-prediction` | `case-control` | `sccs-case-crossover` | `descriptive-surveillance` | `environmental-spatial` | `rct-secondary` | `custom`
 3. **Data Source (`data_source`):** `ehr` | `claims-admin` | `registry` | `trial` | `survey` | `omics` | `linked` | `custom`
 4. **Optional Sensitive Data Mode (`sensitive_mode`):**
@@ -40,10 +40,10 @@ Use `ask_question` for discrete choices and brief follow-ups for study specifics
    - `ask-before-access` *(Opt-in: asks Yes/No once per chat before touching data, outputs, or folders)*
    - `always-sensitive` *(Opt-in: enforces `references/sensitive-mode.md` automatically on every data task)*
 
-**Round 2 — Jurisdiction, Safeguard Details, Stack, Glossary & Visual Style:**
-- Confirm `coding_jurisdiction`, `reporting_guideline` (free text, e.g. `STROBE`, `RECORD-PE`, `TARGET`, `TRIPOD+AI`, `CONSORT`), `protocol_sap_path`, `locale`, and `languages`/runner stack.
+**Round 2 — Languages, Jurisdiction, Safeguard Details, Glossary & Visual Style:**
+- Confirm `languages` (`R`, `Python`, **`Python + R` [Python for wrangling/ETL, R for graphs]**, `SQL`, `Stata`, `SAS`), `coding_jurisdiction`, `reporting_guideline` (free text, e.g. `STROBE`, `RECORD-PE`, `TARGET`, `TRIPOD+AI`, `CONSORT`), `protocol_sap_path`, and `locale`.
 - If `sensitive_mode` is `ask-before-access` or `always-sensitive`, capture `protected_paths` and `disclosure_rule` (threshold, rounding, secondary suppression, custodian).
-- Capture key `## Ubiquitous Language` entries (identifier, type/units, ref level/plot colour, operational definition) and target journal house style.
+- Capture key `## Ubiquitous Language` entries (identifier, type/units, ref level/plot colour, operational definition) and target journal/diagram house style.
 
 ## Step 3: Write Profile, Dedicated Directories & Auto-Populated Checks
 
@@ -66,4 +66,4 @@ Copy the exact headings of [default-profile.md](../../references/default-profile
 
 ## Step 4: Verify & Hand Back
 
-Read back the written profile to confirm valid headings, no unverified model slugs, and intact `references/default-profile.md`. Report the clickable `file://` link, active inheritance chain, `sensitive_mode` status, project directories (if scaffolded), and how to switch studies (`use <slug>`).
+Read back the written profile to confirm valid headings, no unverified model slugs, and intact `references/default-profile.md`. Report the profile path, active inheritance chain, `languages` / polyglot split, `sensitive_mode` status, project directories (if scaffolded), and how to switch studies (`use <slug>`).

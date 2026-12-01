@@ -27,7 +27,7 @@ Run [bootstrap.md](../../references/bootstrap.md), then read [principles.md](../
    - **Exposure, Code Lists & Data-Source Rules:** Versioned code list (`code, system, version, valid_from/to, source`), grace period, new-user vs prevalent-user rule, dispensing duration estimation where days-supply is absent, and switching/discontinuation rules.
    - **Outcome, Competing Risks & Validation:** Ascertainment rule, day-0 event rule (prevalent exclusion vs incident), zero-length follow-up rule (`exit_date == index_date`: exclude vs `+0.5` day — Cox/Surv breaks on 0), distinct `exit_reason ∈ {outcome, competing, admin_censor, ltfu, protocol_deviation}`, IPCW plan if censoring for protocol deviation, and outcome validation (PPV / misclassification sensitivity).
    - **Sequential Exclusion Order:** Exact STROBE/RECORD step ordering (`ELIG-01`, `ELIG-02`, ...).
-3. **Glossary sync (safe write rule):** If new canonical terms/identifiers were agreed, propose them as a diff. Write **only after user confirmation**, and **only** to `<workspace>/.agents/epi-profile.md` or `~/.gemini/config/epi-stack/studies/<slug>.md` — **never** edit `default-profile.md` or pollute `user-profile.md`. If no study profile exists, offer `/epi-setup`.
+3. **Glossary sync (safe write rule):** If new canonical terms/identifiers were agreed, propose them as a diff. Write **only after user confirmation**, and **only** to `<workspace>/.agents/epi-profile.md` or `~/.epi-stack/studies/<slug>.md` — **never** edit `default-profile.md` or pollute `user-profile.md`. If no study profile exists, offer `epi-setup`.
 
 ## Phase 2: Write the Single-Source Cohort Spec
 
@@ -41,7 +41,7 @@ Scale fixtures to the scope (one synthetic trajectory per boundary rule — full
 
 ## Phase 4: Build with Invariants & Attrition Output
 
-- Place cohort builders and boundary tests in `preprocessing/` (reading raw extracts/code lists from `inputs/` and writing derived cohorts/attrition tables to `outputs/`, or matching an existing repo's layout). Keep file count minimal — prefer one cohesive builder script and one boundary test file.
+- Place cohort builders and boundary tests in `preprocessing/` (reading raw extracts/code lists from `inputs/` and writing derived cohorts/attrition tables to `outputs/`, or matching an existing repo's layout). When both Python and R are used in the study, default to **Python** for cohort preprocessing and write clean Parquet/CSV outputs for downstream R graphing. Keep file count minimal — prefer one cohesive builder script and one boundary test file.
 - Encode criteria as ordered declarative rules (`ELIG-01`, `ELIG-02`, ...), never nested ad-hoc filters.
 - Assert at runtime (and ship a reusable `pointblank`/`pandera`/assertion check script): primary-key uniqueness (matching unit/clone key), explicit join cardinality + unmatched-row handling, `N_after == N_before - N_excluded`, follow-up positivity per spec, and zero post-baseline leakage.
 - Also enforce `## Study-Specific Rules & Checks` from the active profile.

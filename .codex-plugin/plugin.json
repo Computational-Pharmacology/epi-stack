@@ -1,0 +1,24 @@
+{
+  "name": "epi-stack",
+  "description": "Agent-agnostic, plug-and-play epidemiology and data-analysis skill set: cohort definition, Python/R research pipelines, statistical modelling, publication figures and editorial diagrams, adversarial review, and opt-in sensitive-data safeguards.",
+  "version": "1.3.0",
+  "author": {
+    "name": "Brayden Gibson"
+  },
+  "homepage": "https://github.com/Computational-Pharmacology/epi-stack",
+  "repository": "https://github.com/Computational-Pharmacology/epi-stack",
+  "license": "MIT",
+  "skills": "./skills/",
+  "keywords": [
+    "epidemiology",
+    "biostatistics",
+    "data-science",
+    "cohorts",
+    "target-trial-emulation",
+    "data-visualization",
+    "diagrams",
+    "r",
+    "python",
+    "agent-skills"
+  ]
+}

@@ -1,6 +1,6 @@
 # Study Profile Template (Read-Only Default Fallback)
 
-> Neutral shipped default — never edit this file directly for a study. Ask to "set up epi-stack" (or run `/epi-setup`) to write your global default to `~/.gemini/config/epi-stack/user-profile.md`, named studies to `~/.gemini/config/epi-stack/studies/<slug>.md`, or project-local overrides to `<workspace>/.agents/epi-profile.md` (which may start with `extends: <slug>` and list only overrides + glossary). Missing or blank fields inherit from the next layer.
+> Neutral shipped default — never edit this file directly for a study. Ask to "set up epi-stack" (or invoke `epi-setup`) to write your global default to `~/.epi-stack/user-profile.md`, named studies to `~/.epi-stack/studies/<slug>.md`, or project-local overrides to `<workspace>/.agents/epi-profile.md` (which may start with `extends: <slug>` and list only overrides + glossary). Missing or blank fields inherit from the next layer.
 
 ## Study Identity & Design
 
@@ -14,25 +14,26 @@
 
 ## Data Sensitivity & Disclosure
 
-- **Sensitive Data Mode (`sensitive_mode`):** `off` *(opt-in via `/epi-setup`; options: `off` [default], `ask-before-access`, `always-sensitive`)*
+- **Sensitive Data Mode (`sensitive_mode`):** `off` *(opt-in via `epi-setup`; options: `off` [default], `ask-before-access`, `always-sensitive`)*
 - **Protected Directories (`protected_paths`):** `none` *(list directories/mounts containing protected records when `sensitive_mode` is enabled)*
 - **Disclosure Rule (`disclosure_rule`):** `threshold: none | rounding: none | secondary_suppression: no | custodian: unset` *(e.g. `threshold: <5 | secondary_suppression: yes` when custodian/sensitive rules apply)*
 
 ## Technical Stack & Project Layout
 
-- **Primary Language(s) (`languages`):** `unset` *(e.g. R, Python, SQL, Stata, SAS)*
+- **Primary Language(s) (`languages`):** `unset` *(e.g. `R`, `Python`, `Python + R`, `SQL`, `Stata`, `SAS`)*
+- **Polyglot Split (`polyglot_split`):** When **both Python and R** are configured or present in the project, use **Python** (`polars` / `pandas` / `duckdb`) for data wrangling, ETL, and cohort preprocessing (`preprocessing/`), and **R** (`ggplot2` + `cairo_pdf`/`svglite`) for statistical graphs and publication figures (`analysis/`), exchanging clean Parquet/CSV tables through `outputs/`. Single-language projects stay in their chosen language.
 - **Pipeline / Runner:** Project's existing runner or minimal numbered scripts (`targets`, `Quarto`, `Snakemake`, `dbt`)
 - **Environment Lock:** Respect existing `renv.lock`, `uv.lock`, `pyproject.toml`, or `conda` env.
 - **Seed Convention:** Explicit integer seed documented per stochastic step; use parallel-safe RNG (`future.seed` / L'Ecuyer / `SeedSequence`) when parallelising.
 - **Dedicated Project Directories (`project_layout`):** Keep new projects flat with minimal files and 4 dedicated directories (honour an existing repo's layout if already established):
   - `inputs/` — read-only raw extracts & versioned code lists (never overwritten)
-  - `preprocessing/` — cohort definition, ETL/cleaning & boundary tests (e.g. `01_build_cohort.R`, `test_cohort.R`)
-  - `analysis/` — statistical modelling, weighting/matching & figure scripts (e.g. `02_analysis.R`, `03_figures.R`)
-  - `outputs/` — derived cohorts, tables, figures & provenance logs
+  - `preprocessing/` — cohort definition, ETL/cleaning & boundary tests
+  - `analysis/` — statistical modelling, weighting/matching, figure & diagram scripts
+  - `outputs/` — derived cohorts, tables, figures, editorial HTML/SVG diagrams & provenance logs
 
 ## Ubiquitous Language
 
-> Canonical study glossary — single source of truth across cohort specs, SQL/R/Python/Stata/SAS column names, models, tables, and figures. Extend per study in `<workspace>/.agents/epi-profile.md` or `studies/<slug>.md`.
+> Canonical study glossary — single source of truth across cohort specs, SQL/R/Python/Stata/SAS column names, models, tables, figures, and diagrams. Extend per study in `<workspace>/.agents/epi-profile.md` or `studies/<slug>.md`.
 
 | Canonical Term | Identifier | Type / Units | Allowed Values / Ref Level / Plot Colour | Operational Definition |
 | --- | --- | --- | --- | --- |
@@ -42,21 +43,22 @@
 | Exposure / Strategy | `exposure_group` | factor / enum | set explicit ref level & fixed plot colour/order | Operational exposure, treatment arm, or predictor group. |
 | Exit Date & Reason | `exit_date`, `exit_reason` | Date, enum | `{outcome, competing, admin_censor, ltfu, protocol_deviation}` | Earliest end-of-follow-up date and distinct reason (never conflate competing events with censoring). |
 
-## Visualisation House Style
+## Visualisation & Diagram House Style
 
 - **Target Venue:** Peer-reviewed medical / epidemiology journal (print + digital accessible)
-- **Palette:** Okabe-Ito (categorical, colorblind-safe) / Viridis or Cividis (continuous) + redundant linetype/shape for greyscale
-- **Typography & Export:** Sans-serif, >= 8 pt at print size; single-column ~85 mm, double-column ~175 mm; 300+ DPI PNG + embedded-font vector PDF/SVG (`cairo_pdf`/`svglite`, matplotlib `fonttype = 42`).
+- **Data Plot Palette:** Okabe-Ito (categorical, colorblind-safe) / Viridis or Cividis (continuous) + redundant linetype/shape for greyscale
+- **Editorial Schematic Tokens:** Light paper (`#FAFAFA`), neutral ink (`#1F2430`), muted secondary (`#5B6472`), hairline borders (`1px`), and **1–2 focal accent highlights max** (no drop shadows, no neon glow)
+- **Typography & Export:** Sans-serif, >= 8 pt at print size; single-column ~85 mm, double-column ~175 mm; 300+ DPI PNG + embedded-font vector PDF/SVG (`cairo_pdf`/`svglite`, matplotlib `fonttype = 42`); self-contained static HTML + inline SVG for conceptual schematics.
 - **Defaults:** Direct labels over distant legends; visible uncertainty bands/CIs matching reported tables; aligned risk tables under survival/CIF curves; no dual y-axes unless justified.
 
 ## Sub-Agent & Adversarial Review Preferences
 
-- **Default Sub-Agent Mode (`subagent_mode`):** `economical` *(options: `economical` = same-model sub-agents, or `multi-model` = Antigravity `swarm` with verified pinned model)*
-- **Review Model (`review_model`):** `unset` *(set only to a live slug verified via `swarm(action="models", all=true)` during `/epi-setup`)*
+- **Default Sub-Agent Mode (`subagent_mode`):** `economical` *(options: `economical` = same-model sub-agents or sequential fallback, or `multi-model` = cross-model delegation when supported by the host)*
+- **Review Model (`review_model`):** `unset` *(set only to a live model slug verified in the current host during `epi-setup`)*
 - **Review Lenses (`review_lenses`):** `spec`, `method`, `data`, `bloat`
 
 ## Study-Specific Rules & Checks
 
-> Populated by `/epi-setup` from `design`, `data_source`, and `coding_jurisdiction`, plus custom investigator rules. Enforced automatically by `epi-cohort`, `epi-analysis`, `epi-viz`, and `epi-review`.
+> Populated by `epi-setup` from `design`, `data_source`, and `coding_jurisdiction`, plus custom investigator rules. Enforced automatically by `epi-cohort`, `epi-analysis`, `epi-viz`, and `epi-review`.
 
-- None added yet (run `/epi-setup` to tailor checks for your study).
+- None added yet (run `epi-setup` to tailor checks for your study).

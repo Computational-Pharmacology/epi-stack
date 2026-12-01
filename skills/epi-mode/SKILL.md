@@ -32,5 +32,5 @@ Run [bootstrap.md](../../references/bootstrap.md) once at task start (resolves s
 
 ## Step 3: Enforce Core Discipline & Deliver
 
-- Apply [principles.md](../../references/principles.md) across every routed step (spec & Ubiquitous Language first, 7-Rung Decision Ladder + Safety Boundary, Verification Iron Law, Explain the Number, concise operational delivery).
+- Apply [principles.md](../../references/principles.md) across every routed step (spec & Ubiquitous Language first, 7-Rung Decision Ladder + Safety Boundary, Python for wrangling & R for graphs when both languages are used, Verification Iron Law, Explain the Number, concise operational delivery).
 - End Advisory-tier answers cleanly in prose, Trivial-tier edits with `Verified: <cmd/check> -> <result>`, and Full-tier tasks with the specialist's contract from [output-contracts.md](../../references/output-contracts.md), the mandatory **Verification Evidence Block** (§5), and **Private Run Handoff** (§5b) whenever Sensitive Data Mode defers real-data execution.
