@@ -1,7 +1,7 @@
 {
   "name": "epi-stack",
-  "description": "Agent-agnostic skills and reusable sub-agents for epidemiologists, data analysts, data scientists, and biostatisticians: SAP-driven multi-agent orchestration with live on-the-fly amendments, observational study designs, Python/R research coding, graph engineering, statistical modelling, publication figures and editorial diagrams, adversarial review, and opt-in sensitive-data safeguards.",
-  "version": "1.6.0",
+  "description": "Plug-and-play, agent-agnostic skills and reusable sub-agents for public health research, epidemiology, biostatistics, and data analysis: SAP-driven workflows with live amendments, branch-by-branch domain grilling, observational/surveillance/quasi-experimental designs, Python/R coding, network engineering, statistical modelling, publication figures and diagrams, adversarial review, and opt-in sensitive-data safeguards.",
+  "version": "1.7.0",
   "author": {
     "name": "Brayden Gibson"
   },
@@ -9,17 +9,22 @@
   "repository": "https://github.com/Computational-Pharmacology/epi-stack",
   "license": "MIT",
   "keywords": [
+    "public-health",
     "epidemiology",
     "biostatistics",
     "data-analysis",
     "data-science",
     "statistical-analysis-plan",
+    "surveillance",
+    "survey",
+    "health-equity",
+    "standardisation",
+    "quasi-experimental",
     "cohorts",
     "case-control",
     "cross-sectional",
     "graph-engineering",
     "networks",
-    "target-trial-emulation",
     "data-visualization",
     "diagrams",
     "multi-agent",

@@ -2,6 +2,15 @@
 
 Start with how participants, cases, or observations entered the study. A registry, EHR, survey, or parent cohort identifies a source. The sampling and observation scheme determines the design and which comparisons it supports. Use the user’s protocol and the relevant entry below for setup, population construction, analysis, figures, and review. Read only the applicable entries.
 
+**Quick Design Index (read only your matching section):**
+- **Case descriptions:** `case-report`, `case-series`, `qualitative-case-study`
+- **Longitudinal cohorts:** `observational-cohort`, `target-trial`, `rct-secondary`
+- **Case-control & cohort subsamples:** `case-control`, `nested-case-control`, `case-cohort`
+- **Cross-sectional & surveys:** `cross-sectional`
+- **Self-controlled:** `self-controlled-case-series`, `case-crossover`, `sccs-case-crossover`
+- **Public health surveillance, policy & spatial:** `descriptive-surveillance`, `quasi-experimental`, `environmental-spatial`
+- **Prediction, networks & custom:** `clinical-prediction`, `graph-network`, `custom`
+
 Keep existing profile values. Record variants in the study-specific rules, for example `observational-cohort` with retrospective ascertainment, dynamic entry, and matched comparators. An explicit task such as a one-visit survey within a longitudinal cohort uses the cross-sectional entry for that analysis. Record the parent cohort and the sampled subset separately. If an existing study-specific profile conflicts with the request and the distinction changes the analysis, resolve that difference before building. For a genuinely ambiguous “case study”, establish whether the unit is one clinical patient, several clinical cases, or a bounded setting such as a clinic. Use `custom` for designs outside the catalogue and document the sampling, observation unit, estimand, and identifying assumptions.
 
 ## Case descriptions
@@ -16,7 +25,7 @@ Specify setting, ascertainment period, case definition, and consecutive, complet
 
 ### Qualitative case study (`qualitative-case-study`)
 
-Define the bounded case (e.g. a clinic, programme, or event), context, unit of analysis, case and informant selection, evidence sources, and analytic approach. Trace each finding to observations, interviews, or documents, compare sources and discrepant accounts, and describe researcher reflexivity and limits to transferability. For multiple cases distinguish within-case from cross-case findings. Report using SRQR. An interview count describes evidence coverage and cannot estimate patient prevalence. Use authorised, disclosure-cleared material for quotations and any identifying combinations of details.
+Define the bounded case (e.g. a clinic, programme, or event), context, unit of analysis, case and informant selection, evidence sources, and analytic approach. Trace each finding to observations, interviews, or documents, compare sources and discrepant accounts, and describe researcher reflexivity and limits to transferability. For multiple cases distinguish within-case from cross-case findings. Report using SRQR. An interview count describes evidence coverage and cannot estimate population prevalence. Use authorised, disclosure-cleared material for quotations and any identifying combinations of details.
 
 ## Cohorts and samples from cohorts
 
@@ -52,9 +61,25 @@ Report prevalence and uncertainty, or specify a prevalence difference, prevalenc
 - **Case-crossover (`case-crossover`).** Specify the acute event, transient exposure, hazard and referent windows, referent selection, exposure trend, carryover, and time-varying confounders. Compare exposure within the same person across the matched windows, typically by conditional logistic regression. Check window overlap and count discordant sets.
 - **Existing `sccs-case-crossover` profiles.** Recover the specific method from the protocol or prompt. Resolve it explicitly if uncertain, then apply only the appropriate entry above. Preserve the saved value unless the user asks to update the profile.
 
+## Public health surveillance, policy evaluation & spatial designs
+
+### Descriptive surveillance & outbreaks (`descriptive-surveillance`)
+
+Specify the target population under surveillance, case definition (confirmed, probable, suspected), calendar period, geographic boundaries, and denominator source (census/ERP mid-year population, person-years, or tests performed). Verify numerator–denominator alignment across geography, period, and age/sex strata. For age-adjusted comparisons specify **direct standardisation** (reference population such as WHO or national ERP, Fay-Feuer gamma CIs) or **indirect standardisation** (SMR/SIR with exact Poisson/Byar CIs). For infectious-disease outbreaks specify symptom onset vs report date on epidemic curves, attack rates, serial-interval assumptions for $R_t$, reporting-delay / right-truncation windows, case-ascertainment changes, and test-negative design caveats for vaccine effectiveness. Stratify equity/deprivation outcomes where prespecified, reporting both absolute rate differences and relative rate ratios.
+
+### Quasi-experimental policy & programme evaluation (`quasi-experimental`)
+
+Specify the policy/intervention rollout date(s), treated and comparison populations/units, pre- and post-intervention windows, and anticipated lag or announcement effects.
+- **Interrupted time series (ITS):** Define aggregate time unit, pre/post level and slope change estimands, seasonality adjustment, autocorrelation (Newey-West / ARIMA / GLS), concurrent external shocks, and a negative-control outcome or control series where available.
+- **Difference-in-differences (DiD) & synthetic control:** Verify pre-intervention parallel trends and absence of anticipation; under staggered rollout or heterogeneous effects avoid naive two-way fixed effects (use Callaway–Sant'Anna, Sun–Abraham, or stacked DiD) and use cluster-robust or wild-bootstrap inference at the policy assignment unit.
+
+### Environmental, ecological & small-area spatial studies (`environmental-spatial`)
+
+Specify the geographic unit (e.g. postcode, SA2, LSOA, county/FIPS), population denominator, exposure metric and lag structure (e.g. distributed lag nonlinear models, DLNM), and temporal/seasonal confounding control (temperature, humidity, day of week, long-term trend). Assess spatial autocorrelation (Moran's I; CAR/BYM2 smoothing for unstable small-area SMRs), preserve leading-zero geographic IDs as strings, state the **ecological fallacy** boundary (never infer individual-level causal risk from aggregate area associations), and note modifiable areal unit problem (MAUP) sensitivity.
+
 ## Other existing profiles
 
-For `target-trial` and `clinical-prediction`, retain the protocol and validation fields in [output-contracts.md](./output-contracts.md) and record any underlying sampling design. For `descriptive-surveillance`, specify the population under surveillance, case definition, period, reporting coverage/delay, and count or rate denominator. For `graph-network` (contact-tracing and transmission networks, spatial adjacency graphs, patient-facility or referral networks, bipartite and heterogeneous graphs), define node/edge ontology, canonical IDs, directionality, temporal validity, and leakage-free train/test graph splits per [epi-graph](../skills/epi-graph/SKILL.md). For `environmental-spatial` and `rct-secondary`, retain the existing design checks in [epi-setup](../skills/epi-setup/SKILL.md).
+For `target-trial` and `clinical-prediction`, retain the protocol and validation fields in [output-contracts.md](./output-contracts.md) and record any underlying sampling design. For `graph-network` (contact-tracing and transmission networks, spatial adjacency graphs, patient-facility or referral networks, bipartite and heterogeneous graphs), define node/edge ontology, canonical IDs, directionality, temporal validity, and leakage-free train/test graph splits per [epi-graph](../skills/epi-graph/SKILL.md). For `rct-secondary`, preserve randomisation, specify the ICH E9(R1) ITT vs PP estimand, and avoid post-randomisation conditioning.
 
 ## Reporting and methods sources
 

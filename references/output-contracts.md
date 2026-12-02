@@ -32,7 +32,7 @@ Format as: `| Component | Operational Specification | Code Set + Version / Sourc
 
 For every design check selection, ascertainment, missing evidence, and applicability of the interpretive claim. Mark relevant items `Addressed` or `Open Risk`. Group inapplicable longitudinal checks under one `N/A` with the reason:
 1. **Time-Zero & Delayed Entry:** Alignment of eligibility/exposure/follow-up (or prediction/sampling anchor); left truncation `(start, stop]` if prevalent/registry entry.
-2. **Prevalent-User & Lookback Symmetry:** Equal lookback availability across groups; EHR activity/enrolment proxy verified.
+2. **Baseline Window & Observation Symmetry:** Equal baseline/lookback availability across compared groups (when comparing exposures/interventions; verify enrolment or capture completeness for administrative/EHR extracts).
 3. **Post-Baseline & Predictor Leakage:** No future variables in baseline covariates/predictors (note if g-methods handle time-varying feedback).
 4. **Unit Key & Join Cardinality:** Exact primary key (`person_id`, `+ episode_id`, or `+ clone_arm`/`trial_id` with person clustering).
 5. **Competing Risks & Informative Censoring:** Distinct `exit_reason` (never conflated as censoring); IPCW if per-protocol censoring applied; zero-length follow-up rule set.
@@ -85,7 +85,7 @@ One synthetic case per boundary rule (full matrix for new cohort builders; targe
 ## §4. Visualisation & Diagram Contract (`epi-viz`)
 
 - **Objective & Estimand / Message:** Reader takeaway + exact statistic plotted (for data graphs) or visual grammar chosen (for schematics: DAG, CONSORT/STROBE, timeline, data-flow).
-- **Tooling, Style & Disclosure:** Language/renderer (R `ggplot2` for graphs when Python+R; self-contained HTML/SVG for editorial schematics), scales/baselines, uncertainty matching reported tables, glossary-locked colours/order (or ≤2 focal accents for schematics), print size & vector/raster export (for publication figures), `disclosure_rule` check (when configured, plus no record-level rugs/strips when Sensitive Mode is active).
+- **Tooling, Style & Disclosure:** Language/renderer (R `ggplot2` for charts and statistical figures when Python+R; self-contained HTML/SVG for editorial schematics), scales/baselines, uncertainty matching reported tables, glossary-locked colours/order (or ≤2 focal accents for schematics), print size & vector/raster export (for publication figures), `disclosure_rule` check (when configured, plus no record-level rugs/strips when Sensitive Mode is active).
 - **Number Parity / Geometry Check:** Plotted N, events, estimates, and CIs reconciled against source table/model (or connector/overlap/complexity-budget check for schematics).
 - **Visual Inspection Evidence:** Rendered PNG/preview path + vector font-embedding check (for publication figures) + visual taste-gate checklist result (or synthetic-fixture render note when Sensitive Mode is active).
 

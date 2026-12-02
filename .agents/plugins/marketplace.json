@@ -1,0 +1,20 @@
+{
+  "name": "epi-stack",
+  "interface": {
+    "displayName": "Epi Stack"
+  },
+  "plugins": [
+    {
+      "name": "epi-stack",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Research"
+    }
+  ]
+}

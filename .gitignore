@@ -1,6 +1,8 @@
-# Local OS / editor noise
+# Local OS / editor / Python noise
 .DS_Store
 Thumbs.db
+__pycache__/
+*.pyc
 *.tmp
 *.bak
 Rplots.pdf

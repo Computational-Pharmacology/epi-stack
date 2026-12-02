@@ -1,56 +1,50 @@
 ---
 name: epi-analysis
 description: >-
-  Plan, implement, interpret, and reconcile statistical and epidemiological analyses:
-  case narratives or series, qualitative case evidence, cross-sectional prevalence, matched
-  case-control and case-cohort analyses, Table 1, rates and standardisation, regression
-  (linear, logistic, Poisson/negative binomial), mixed/repeated-measures models, survival
-  (Cox) and competing risks (Fine-Gray, cause-specific), causal inference (propensity
-  scores, IPTW, matching, g-methods, DAGs), clinical prediction and machine-learning models
-  (tidymodels/scikit-learn; discrimination, calibration), multiple imputation, complex
-  surveys, sample size/power, and meta-analysis. Automatically activate for statistical
-  modelling, causal inference, prediction, interpreting model output, or reconciling
-  numerical results.
+  Plan, implement, interpret, and reconcile public health, epidemiological, and
+  biostatistical analyses: descriptive rates and direct/indirect age standardisation
+  (ASR, SMR, SIR), outbreak and surveillance analytics, health equity stratification,
+  cross-sectional prevalence and complex surveys, matched case-control and case-cohort,
+  regression (linear, logistic, Poisson/negative binomial), mixed/repeated-measures,
+  survival (Cox) and competing risks (Fine-Gray, cause-specific), quasi-experimental
+  policy evaluations (ITS, DiD), causal inference (IPTW, matching, g-methods, DAGs),
+  prediction/ML (tidymodels/scikit-learn), multiple imputation, power, and meta-analysis.
+  Automatically activate for statistical modelling, standardisation, causal inference,
+  prediction, interpreting output, or reconciling numerical results.
 ---
 
-# Epi Analysis (Estimand-First Modelling & Reconciliation)
+# Epi Analysis (Estimand-First Public Health & Biostatistical Modelling)
 
-Run [bootstrap.md](../../references/bootstrap.md), then read [principles.md](../../references/principles.md) (§1, §2, §3, §4) and [output-contracts.md](../../references/output-contracts.md) (§1, §3, §5) if not already loaded this turn.
+Run [bootstrap.md](../../references/bootstrap.md) once, then batch independent reads of [principles.md](../../references/principles.md) (§1–§4), the matching entry in [study-designs.md](../../references/study-designs.md), and [output-contracts.md](../../references/output-contracts.md) (§1, §3, §5, plus §5b if deferred) if not already loaded this turn. Reuse the active profile's `## Ubiquitous Language` and `## Study-Specific Rules & Checks`.
 
-## Phase 1: Lock the Estimand & Spec (Before Fitting)
+## Phase 1: Read First, Grill Open Domain Branches & Lock the Estimand (Before Fitting)
 
-Use the applicable entry in [study-designs.md](../../references/study-designs.md) to match the summary, estimator, denominator, and uncertainty to the sampling design. For a clinical narrative or qualitative case study, synthesise the timeline or evidence and its limitations. Use numerators with assessed denominators for a descriptive case series. Complete only applicable modelling steps.
+Read the SAP/protocol and existing scripts first. **Never assume unresolved domain, denominator, reference-population, exposure, or estimand choices** — grill open branches one at a time with a concrete recommended default before writing modelling code.
 
-Resolve and document via Contract §3, enforcing the active profile's `## Study-Specific Rules & Checks` and `## Ubiquitous Language` reference levels:
-1. **Task Separation:** Classify explicitly as *descriptive*, *causal/associational*, *clinical prediction*, *sample size/power*, or *meta-analysis*. Never use data-driven prediction variable selection for causal confounding control.
-2. **Estimand & Intercurrent Events:** State target population, contrast, summary measure, time horizon, and — for treatment/intervention questions — the **ICH E9(R1)** intercurrent-event strategy (treatment policy / ITT, hypothetical / PP with IPCW, composite, while-on-treatment, principal stratum).
-3. **Formula & Structure Discipline:**
-   - Keep grouping variables distinct from predictors (if fitting separate models by subgroup/intervention, do not also include that variable in the formula); do not add every available covariate or expand model count without a methodological reason.
-   - Distinguish a participant random effect from adjustment for measured baseline characteristics; preserve ordered categories and repeated-measure structure.
-4. **Competing Risks by Estimand:** Choose **cause-specific Cox** (aetiological hazard) vs **Fine-Gray / Aalen-Johansen** (prognosis / cumulative incidence) according to the primary estimand — do NOT treat them as interchangeable sensitivity variants.
-5. **Confounding vs. Time-Varying Feedback vs. Leakage:**
-   - *Static causal models:* Justify covariates via DAG; avoid conditioning on mediators/colliders and avoid the **Table 2 Fallacy** (do not interpret confounder coefficients as total causal effects).
-   - *Time-varying treatment-confounder feedback:* Standard regression adjustment is biased — use g-methods (MSM-IPW, g-formula, SNMM) and person-clustered/bootstrap SEs when cloning or weighting.
-   - *Clinical prediction (TRIPOD+AI):* Perform imputation, scaling, feature selection, and tuning strictly **inside** resampling/CV folds; never label a random split external validation.
-6. **Missing Data, Complex Surveys, Power & Meta-Analysis:**
-   - *Multiple imputation:* Pool estimates (and performance metrics) via **Rubin's rules**; set `m ≈ % incomplete`; for survival MI include both event indicator and Nelson-Aalen cumulative hazard; specify impute-then-transform vs passive imputation for splines/interactions; in prediction, impute inside CV folds and use missingness indicators only if deployment-consistent.
-   - *Complex surveys:* For probability samples specify design weights, strata, PSU or replicate weights, and finite-population corrections where appropriate; run subgroup analyses via `subset()` on the design object, **never** by pre-filtering raw rows.
-   - *Sample size / power:* State effect-size source, alpha/power, attrition/clustering inflation, and events-per-parameter (`pmsampsize` for prediction models).
-   - *Meta-analysis:* Verify effect scale, SE derivation, study independence, direction, estimator, and interval method; investigate extreme results rather than silently swapping the planned estimator.
-7. **Primary vs. Sensitivity Separation:** Keep prespecified primary models cleanly separated from sensitivity (e.g. E-values, weight truncation, alternative washouts, outcome misclassification) and exploratory checks. Never shop cut-offs or estimators for significance.
+Match summary, estimator, denominator, and uncertainty to the sampling design in [study-designs.md](../../references/study-designs.md) (for case narratives/qualitative studies synthesise timeline/evidence and limits; for case series report numerators with assessed denominators; complete only applicable modelling steps):
+1. **Task Separation:** Classify explicitly as *descriptive/surveillance*, *associational/causal*, *quasi-experimental policy evaluation*, *prediction*, *sample size/power*, or *meta-analysis*. Never use data-driven prediction variable selection for causal confounding control.
+2. **Estimand & Intercurrent Events:** State target population, denominator source, exposure/reference, contrast, summary measure, time horizon, dependence/clustering, missingness plan, and — for intervention/trial questions — the **ICH E9(R1)** intercurrent-event strategy (treatment policy/ITT, hypothetical/PP with IPCW, composite, while-on-treatment, principal stratum).
+3. **Formula & Structure Discipline:** Set factor reference levels from `## Ubiquitous Language` (never alphabetical defaults). Model continuous predictors flexibly (splines) over arbitrary dichotomisation unless domain-mandated. Keep grouping/stratifying variables out of within-stratum formulas; distinguish random effects from measured baseline covariate adjustment; preserve ordered categories and repeated-measure structure.
+4. **Confounding, Feedback & Leakage:** Justify static causal adjustment via DAG; avoid conditioning on mediators/colliders and avoid the **Table 2 Fallacy** (do not interpret adjustment coefficients as total effects). Under **time-varying treatment–confounder feedback**, standard regression adjustment is biased — use **g-methods** (MSM-IPW, g-formula, SNMM) with person-clustered/bootstrap SEs.
+5. **Primary vs. Sensitivity Separation:** Keep prespecified primary models cleanly separated from sensitivity (E-values, weight truncation, alternative washouts/lags, misclassification) and exploratory checks. Never shop cut-offs or estimators for significance; if a source/SAP leaves a consequential choice open, grill it with the analyst or label it and test its impact where feasible.
 
 ## Phase 2: Fit & Check Domain Failure Modes
 
-- Check current package/method documentation before asserting function arguments or method defaults (e.g. `finegray`, `WeightIt`, `mice`, `survival`, `tidymodels`, `statsmodels`).
-- Explicitly set factor reference levels from `## Ubiquitous Language` (never alphabetical defaults); model continuous predictors flexibly (splines) rather than arbitrary dichotomisation unless clinically mandated.
-- Beyond standard convergence checks, verify domain traps:
-  - *Survival / competing risks:* PH assumption (Schoenfeld / time-varying), zero-length follow-up handling, person-time denominator parity.
-  - *IPTW / matching:* Audit the **actual treatment-assignment mechanism** (e.g., diagnosis-to-index gap, line of therapy, or clinical severity) so dropping an instrumental proxy does not hide a deterministic pathway; verify positivity/overlap, extreme weights & effective sample size (ESS), post-adjustment balance across all modelled levels (SMD `< 0.10` as a heuristic **plus** variance ratios), weight truncation as sensitivity, and robust/bootstrap SEs.
-  - *Prediction:* Optimism-corrected discrimination, flexible calibration (intercept, slope, calibration curve; horizon-specific survival calibration accounting for censoring/competing risks), Brier score, and DCA over the clinically relevant threshold range.
+Verify uncertain package arguments and method defaults in current documentation before asserting them (`finegray`, `WeightIt`, `mice`, `survival`, `survey`, `did`, `dlnm`, `tidymodels`, `statsmodels`). Apply every check relevant to the design:
+- **Rates, age standardisation & population denominators:** Verify numerator–denominator alignment (matching geography, calendar period, age/sex strata, and census/ERP source). Specify **direct standardisation** (reference standard population e.g. WHO, Segi, or national ERP; Fay–Feuer gamma CIs) vs **indirect standardisation** (SMR/SIR; exact Poisson or Byar CIs).
+- **Health equity & social determinants:** When stratifying by socioeconomic/deprivation or equity dimensions, report **both absolute (rate/risk differences) and relative (rate/risk ratios)** inequality measures; flag unreliable small-subgroup or small-area estimates using survey relative standard error (RSE) or CI-width rules.
+- **Outbreak & surveillance analytics:** Account for reporting delay and right truncation near the end of series, state onset vs report date, document serial-interval assumptions when estimating $R_t$, and note case-ascertainment or testing-volume shifts over time.
+- **Quasi-experimental policy evaluation (ITS / DiD):** For ITS verify pre/post level and slope terms, seasonality, autocorrelation (Newey–West/ARIMA/GLS), concurrent shocks, and control series. For DiD verify pre-trend plausibility, anticipation, cluster-robust inference at the assignment unit, and staggered-adoption heterogeneity (avoid naive two-way fixed effects when rollout timing varies — use Callaway–Sant'Anna, Sun–Abraham, or stacked DiD).
+- **Survival & competing risks:** Verify time zero, risk-set entry, zero-duration records, exit ordering, events and person-time per window, and PH assumptions (Schoenfeld / time-varying). Choose **cause-specific Cox** (aetiological hazard) vs **Fine-Gray / Aalen-Johansen** (prognosis / cumulative incidence) strictly by estimand — **never** treat them as interchangeable sensitivity variants.
+- **Self-controlled intervals (SCCS / case-crossover):** Specify episode boundaries, which subjects contribute to each contrast, offsets, overlapping days, repeat events, and the conditioning unit.
+- **IPTW & matching:** Audit the actual **exposure/programme assignment mechanism** (e.g. eligibility thresholds, referral pathways, or baseline severity) so dropping an instrumental proxy does not hide a deterministic pathway. Inspect positivity/overlap, extreme weights, ESS, post-adjustment SMDs across all modelled levels (`< 0.10` is a heuristic), variance ratios, and robust/bootstrap SEs. **Explicitly distinguish** excluding propensity-score tails (trimming) from clipping/truncating weights; specify the percentile population, weight-cap population, matched-set restrictions, and any caliper, and report exact counts removed or affected.
+- **Prediction (TRIPOD+AI):** Perform preprocessing, imputation, feature selection, and tuning strictly **inside** resampling/CV folds (a random split is internal, never external, validation). Report optimism-corrected discrimination, flexible calibration (intercept, slope, curve; censoring/competing-risks-adjusted at the horizon), Brier score, and DCA over policy- or decision-relevant thresholds.
+- **Multiple imputation:** Justify imputation model and `m` for the fraction of missing information; include event indicator and Nelson-Aalen cumulative baseline hazard for survival; specify impute-then-transform vs passive terms; pool estimates and metrics via **Rubin's rules** on a suitable scale; in prediction, impute inside CV folds using deployment-available inputs only.
+- **Complex surveys, power & meta-analysis:** For probability surveys use weights, strata, PSUs/replicate weights, and finite-population corrections where appropriate, running subgroups via `subset()` on the design object (**never** pre-filtering raw rows) and flagging high-RSE estimates. For power/sample size document effect source, alpha/power, clustering/attrition, and events-per-parameter (`pmsampsize`). For meta-analysis verify study independence, direction, scale, derived SEs, estimator, interval method, and influential studies — never silently swap the planned estimator.
 
-## Phase 3: Explain the Number & Deliver
+## Phase 3: Explain the Number, Verify & Deliver
 
-1. Reconcile analysis units to their source: cohort participants/events, cases and sampled controls/sets, subcohort and additional cases, respondents by wave, or cases and evidence sources. State who contributed to each estimate.
-2. Verify effect scale (log-odds vs OR, log-HR vs HR, marginal vs conditional predictions, observed vs adjusted rates) and reference direction.
-3. Run at least one independent sanity/hand check (e.g. crude 2×2 rate/ratio or synthetic known-effect recovery).
-4. Keep modelling scripts concise in `analysis/` and write tables/provenance to `outputs/` (or honour an existing repo's layout). Deliver Advisory prose (`bootstrap.md` §3) for conceptual/interpretation questions, or Contract §3 + §5 (**Verification Evidence Block**, plus §5b **Private Run Handoff** when Sensitive Data Mode is active).
+1. Use one reproducible entry point in `analysis/` for fitting, diagnostics, and reconciliation (writing tables/provenance to `outputs/` or honouring existing repo layout), emitting a compact assertion summary and all unresolved warnings.
+2. Reconcile contributing units, events, denominators, scale (log-odds vs OR, log-HR vs HR, marginal vs conditional, crude vs standardised), and reference direction back to the source population/sampling stream.
+3. Run an independent numerical sanity check (e.g. crude 2×2 rate/ratio, hand standardisation check, or known-effect synthetic recovery) and report the actual comparison.
+4. Deliver Advisory prose (`bootstrap.md` §3) for conceptual/interpretation questions, or Contract §3 + §5 (+ §5b if Sensitive Mode defers real-data execution). Evidence can live in the model table, diagnostics, and a compact verification summary — **report each result once** without repeating identical numbers across sections.

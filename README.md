@@ -1,83 +1,83 @@
 # Epi Stack
 
-A standalone, **agent-agnostic** skill and sub-agent stack for **epidemiologists, data analysts, data scientists, and biostatisticians**. Built on the open [Agent Skills](https://agentskills.io) standard (`skills/<name>/SKILL.md` + reusable `agents/`) with shared root manifests for **Claude Code**, **OpenAI Codex**, **Google Antigravity**, **Cursor**, **Windsurf**, and **GitHub Copilot**.
+A plug-and-play, standalone, **agent-agnostic** skill and sub-agent stack for **public health research, epidemiology, biostatistics, and data analysis**. Built on the open [Agent Skills](https://agentskills.io) standard (`skills/<name>/SKILL.md` + reusable `agents/`) with native plugin & marketplace manifests for **Google Antigravity**, **Claude Code**, and **OpenAI Codex**, plus a clean project-local install for **Cursor**, **Windsurf**, and **GitHub Copilot**.
 
-Give it a **Statistical Analysis Plan (SAP)** (or start from a plain-language brief) and it breaks the project into verifiable slices, delegates execution and independent verification to reusable global sub-agents, and lets you amend the SAP on the fly mid-analysis without losing traceability.
+Give it a **Statistical Analysis Plan (SAP)** or a plain-language research question. It reads your existing files first, **grills unresolved domain and methodological choices one at a time without silently guessing**, orchestrates complex multi-stage projects through reusable worker and read-only verifier sub-agents, and lets you amend the SAP on the fly without losing traceability.
 
 ---
 
-## Compatibility & Quick Install
+## Compatibility & Plug-and-Play Install
 
-One single-sourced `skills/` and `agents/` tree works across AI coding agents with zero duplication:
+One single-sourced `skills/`, `references/`, and `agents/` tree works across AI coding agents with zero duplication. Always install the complete repository root (not individual skill folders alone) so every shared reference resolves cleanly:
 
 | Host / Agent | How to Install |
 | --- | --- |
-| **Any Agent Skills host (`npx skills`)** | `npx skills add Computational-Pharmacology/epi-stack` |
-| **Claude Code** | `claude plugin add https://github.com/Computational-Pharmacology/epi-stack` (uses `.claude-plugin/plugin.json`) |
-| **OpenAI Codex** | Clone into your Codex plugins/skills directory (uses `.codex-plugin/plugin.json` -> `./skills/`) |
 | **Google Antigravity** | `git clone https://github.com/Computational-Pharmacology/epi-stack.git ~/.gemini/config/plugins/epi-stack` *(PowerShell: `"$HOME\.gemini\config\plugins\epi-stack"`)* (uses root `plugin.json`) |
-| **Cursor / Windsurf / Copilot / Project-local** | Clone or copy `skills/`, `agents/`, and `references/` into `.agents/` (or `.cursor/skills/`) inside your workspace |
+| **Claude Code** | Run `/plugin marketplace add Computational-Pharmacology/epi-stack` then `/plugin install epi-stack@epi-stack` (uses `.claude-plugin/marketplace.json` + `.claude-plugin/plugin.json`) |
+| **OpenAI Codex** | Run `codex plugin marketplace add Computational-Pharmacology/epi-stack` then `codex plugin add epi-stack@epi-stack` (uses `.agents/plugins/marketplace.json` + `.codex-plugin/plugin.json`) |
+| **Cursor / Windsurf / Copilot / Project-local** | Clone the full repository into `.agents/skills/epi-stack` inside your workspace (preserving `skills/`, `references/`, and `agents/` under one root so all relative links resolve; on hosts that do not recurse nested skill directories, reference `@.agents/skills/epi-stack/skills/epi-mode/SKILL.md` directly) |
 
-Update anytime with `git pull`. Personal and study profiles live outside the repo in `~/.epi-stack/` and are never overwritten.
+Update anytime with `git pull` (or your host's plugin update command). Personal and study profiles live outside the repo in `~/.epi-stack/` and are never overwritten.
 
 ---
 
-## How SAP-Driven Orchestration Works
+## Core Workflow: Live SAP + Domain Grilling + Pilot-First Orchestration
 
-Any statistical analysis project needs one source of truth. In `epi-stack`, that reference point is your live **Statistical Analysis Plan (`sap.md` or your supplied SAP file)**:
+1. **One live SAP for every stage and agent:** Supply an existing SAP (Markdown, Word, or PDF) or let `epi-mode` compile a lean `sap.md` from your brief. Every downstream slice anchors to an exact revision ID (`SAP-v1.0`, `SAP-v1.1`, ...). For read-only Word or PDF SAPs, live amendments are tracked in a companion `sap-amendments.md` sidecar so original documents remain untouched.
+2. **Grill open domain choices without guessing:** Before writing cohort, standardisation, or modelling code, the stack reads your SAP and existing scripts, pre-answers settled decisions, and grills unresolved domain branches one at a time (denominators, reference populations, case definitions, time zero, estimands) with a concrete recommended default for each.
+3. **Zero overhead on small tasks, pilot-first orchestration on complex SAPs:** Simple 1–2 deliverable tasks (even with a SAP, such as computing age-standardised regional rates and plotting one chart) execute directly in-thread. On 3+ stage SAPs or projects with multiple parallel deliverables, **`epi-mode`** ([references/orchestration.md](./references/orchestration.md)) runs one foundation pilot slice first through **`epi-worker`** and an independent read-only **`epi-verifier`**, then fans out parallel modelling, sensitivity, subgroup, and figure lanes with disjoint file ownership and retry-by-cause discipline.
+4. **Live on-the-fly SAP augmentation:** Amend the SAP at any point mid-analysis (for example, adding an equity stratum, a sensitivity model, or a new figure). The orchestrator logs the revision in `## SAP Amendment & Decision Log`, identifies only impacted downstream slices, re-runs fresh workers for affected slices, and re-verifies only what changed.
 
-1. **One live SAP for every agent:** Provide an existing SAP (Markdown, Word/PDF, or pasted text) or let `epi-mode` scaffold a lean `sap.md` from your brief. Every downstream slice and sub-agent anchors to an exact SAP revision ID (`SAP-v1.0`, `SAP-v1.1`, ...).
-2. **Pilot slice first, then parallel fan-out (`pstack-swarm` pattern):** On multi-stage projects, the orchestrator runs one foundation slice first (typically data cleaning, cohort/sample definition, and boundary tests) through **`epi-worker`** and an independent read-only **`epi-verifier`**. Once that pilot slice passes, it fans out independent modelling, sensitivity, subgroup, and figure lanes in parallel with strict non-overlapping file ownership.
-3. **Independent verification & retry discipline:** Every major deliverable is audited against the live SAP by `epi-verifier` (never the author, and on a distinct model family when available). Incomplete reports are dropped and respawned once (retried by cause: smaller scope on context/memory limits, same kickoff on connection drops, different model on tool errors); after two misses, an explicit **Gap** is recorded and never counted as `PASS`.
-4. **Live on-the-fly SAP augmentation:** Ask to add a subgroup, change an exclusion rule, add a sensitivity model, or generate a new figure at any point mid-analysis. The orchestrator updates the SAP, appends a versioned row to `## SAP Amendment & Decision Log`, identifies only the impacted downstream slices, re-runs fresh workers for those slices, and re-verifies only what changed.
+### Reusable Global Sub-Agent Roles (`agents/`)
 
-### Reusable Global Sub-Agents (`agents/`)
-
-| Agent | Role |
+| Agent | Role & Host Support |
 | --- | --- |
-| **`epi-worker`** (`agents/epi-worker.md`) | General-purpose execution sub-agent for any bounded SAP slice (data wrangling, cohort/sample building, graph engineering, statistical modelling, figures/diagrams). Writes only inside owned paths, never edits the SAP directly, runs fresh verification checks, and returns `PASS` / `ISSUES` / `BLOCKED` with evidence. |
+| **`epi-worker`** (`agents/epi-worker.md`) | Bounded SAP execution sub-agent for data wrangling, population/network construction, statistical modelling, and figures. Writes only inside owned paths, never edits the SAP directly, never guesses unresolved domain rules, and reports `PASS` / `ISSUES` / `BLOCKED` with fresh verification evidence. |
 | **`epi-verifier`** (`agents/epi-verifier.md`) | Independent read-only verifier and adversarial reviewer. Never edits project files; audits actual diffs, scripts, tables, and rendered figures directly against the live SAP and `epi-review` lenses. |
+
+`agents/epi-worker.md` and `agents/epi-verifier.md` are natively discovered as sub-agents in **Google Antigravity** and **Claude Code**, and serve as ready-to-use kickoff prompt templates in **OpenAI Codex**, **Cursor**, **Windsurf**, and **GitHub Copilot** (every kickoff includes the resolved `plugin_root` path so workers always find shared references).
 
 ### Harness- & Subscription-Aware Worker Models (Medium Tier)
 
-Simple single-stage requests run straight in-thread with zero overhead. When `epi-mode` orchestrates multi-step or complex SAP work ([references/orchestration.md](./references/orchestration.md)), it delegates to medium-tier workers matched to your active host and subscription:
-- **Google Antigravity:** Gemini 4 Hydrogen (Medium), latest Claude Sonnet (Medium), and latest Codex Luna (Medium) when entitled, verified live via `swarm` / `invoke_subagent`.
-- **Claude Code:** Latest Claude Sonnet (Medium) via native parallel `Agent` sub-agents using `agents/epi-worker.md` and `agents/epi-verifier.md`.
+When `epi-mode` orchestrates complex multi-stage SAP work, it delegates to host-verified medium-tier reasoning models matched to your active harness and subscription:
+- **Google Antigravity:** Gemini Hydrogen (Medium), latest Claude Sonnet (Medium), and latest Codex Luna (Medium) when entitled, verified dynamically via `swarm` / `invoke_subagent`.
+- **Claude Code:** Latest Claude Sonnet (Medium) via native parallel `Agent` sub-agents.
 - **OpenAI Codex:** Latest Codex Luna (Medium) via native parallel Codex sub-agents.
-- **Other hosts / single-agent mode:** Clean sequential fallback with zero errors.
+- **Other hosts / single-agent mode:** Clean sequential fallback noting that sub-agents were unavailable in the host.
 
 ---
 
-## Supported Study & Analytical Designs
+## Supported Public Health & Epidemiological Designs
 
 | Study / Design | What the stack helps produce |
 | --- | --- |
-| **Longitudinal cohort** | Prospective, retrospective, or ambidirectional follow-up with fixed/dynamic entry, inception or prevalent membership, matching, time-varying exposures, landmark analyses, or recurrent events. |
+| **Public health surveillance & outbreaks** | Population/census denominator alignment, direct & indirect age standardisation (ASR, SMR, SIR with exact/gamma CIs), epidemic curves with right-truncation checks, attack rates, $R_t$ assumptions, and test-negative VE caveats. |
+| **Cross-sectional & complex surveys** | Descriptive or analytical point/period prevalence, single or repeated waves, probability survey weights/strata/PSUs, domain `subset()` estimation, and RSE reliability flags. |
+| **Quasi-experimental policy & programme evaluation** | Interrupted time series (ITS with seasonality, autocorrelation, and control series) and difference-in-differences (DiD with parallel-trend checks and heterogeneity-robust estimators for staggered rollout). |
+| **Environmental, ecological & small-area spatial** | Geographic/small-area rate smoothing (Moran's I, CAR/BYM2), distributed lag nonlinear models (DLNM), leading-zero geographic ID preservation, ecological fallacy and MAUP guards. |
+| **Longitudinal cohorts & target trials** | Prospective, retrospective, or ambidirectional cohorts, time-varying exposures, competing risks, landmark analyses, and 8-row TARGET trial emulation protocols. |
 | **Case-control, nested case-control & case-cohort** | Population- or hospital-based controls (unmatched, individually matched, or frequency-matched), risk-set incidence-density sampling, or baseline subcohort + outside incident cases with design-appropriate variance. |
-| **Cross-sectional & survey** | Descriptive or analytical point/period prevalence, single or repeated waves, complex survey weights/strata/PSUs, and nonresponse accounting. |
-| **Self-controlled designs** | Self-controlled case series (SCCS) and case-crossover with explicit risk/reference intervals or referent windows. |
-| **Clinical case report, case series & qualitative case study** | CARE case timelines, JBI-aligned case series with assessed denominators, or SRQR qualitative case matrices. |
-| **Target trial emulation, prediction, surveillance, spatial, RCT secondary & graph/network** | 8-row TARGET protocols, TRIPOD+AI leakage-free prediction models, surveillance rates, spatial/environmental models, secondary RCT analyses, and contact/spatial/facility network pipelines. |
+| **Self-controlled, prediction, case/qualitative & networks** | SCCS and case-crossover, TRIPOD+AI leakage-free prediction, CARE case reports/series, SRQR qualitative case studies, and contact-tracing/spatial/facility network pipelines. |
 
-See [references/study-designs.md](./references/study-designs.md) for the complete sampling-first catalogue.
+See [references/study-designs.md](./references/study-designs.md) for the complete 18-design sampling-first catalogue.
 
 ---
 
 ## Quick Start
 
-### 1. Works Out of the Box, With Optional Study Customisation
-Neutral defaults live in `references/default-profile.md` (with `design` and `data_source` unset so nothing forces your project into a single domain). To configure your SAP path, study design, language stack, variable glossary, house visual style, or optional sensitive-data mode, just ask:
+### 1. Zero-Config Out of the Box, With Optional Study Customisation
+Neutral defaults live in `references/default-profile.md` (with `design` and `data_source` unset so nothing forces your project into a single clinical or domain silo). Just drop your SAP or ask your question directly — or configure reusable study profiles anytime:
 
-> *"Set up epi-stack for my study"*
+> *"Set up epi-stack for my public health study"*
 
 ### 2. Polyglot Convention (Python + R)
 - **Single-language analysts** stay in their chosen language (R, Python, SQL, Stata, or SAS).
-- **Analysts using both Python and R** default automatically to **Python** (`polars` / `pandas` / `duckdb`) for data wrangling, ETL, preprocessing, and graph pipelines (`preprocessing/`), and **R** (`ggplot2` + `cairo_pdf`/`svglite`) for graphs and publication figures (`analysis/`), exchanging clean Parquet/CSV tables through `outputs/`.
+- **Analysts using both Python and R** default automatically to **Python** (`polars` / `pandas` / `duckdb`) for data wrangling, ETL, preprocessing, and network pipelines (`preprocessing/`), and **R** (`ggplot2` + `sf` + `cairo_pdf`/`svglite`) for charts and statistical figures (`analysis/`), exchanging clean Parquet/CSV tables through `outputs/`.
 
 ### 3. Just Ask Naturally (Auto-Triggering)
 No slash commands required. Any Agent-Skills-compatible assistant matches your prompt against each skill's description automatically:
-- **Single-stage tasks** (defining a population, debugging a join, building a network, fitting a model, making a plot/diagram, auditing a script) activate the matching specialist directly.
-- **SAP-driven or multi-stage tasks** spanning two or more stages activate **`epi-mode`** to orchestrate them together.
+- **Single-stage or simple 1–2 deliverable tasks** (defining a population, computing age-standardised rates, debugging a join, building a contact network, fitting a model, making a map/chart/diagram, auditing a script) activate the matching specialist directly.
+- **Complex SAP-driven or 3+ stage workflows** activate **`epi-mode`** to orchestrate them together.
 - Explicit slash commands (e.g. `/epi-mode`, `/epi-review`) still work on hosts that support them.
 
 ---
@@ -89,10 +89,10 @@ To keep analyses readable and avoid file sprawl, new projects use minimal cohesi
 ```text
 <your-study>/
 ├── .agents/epi-profile.md   # Study profile & canonical variable glossary
-├── sap.md                   # Live Statistical Analysis Plan & Amendment / Decision Log
+├── sap.md                   # Live Statistical Analysis Plan (or sap-amendments.md for PDF/Word SAPs)
 ├── inputs/                  # Read-only raw data extracts & versioned code lists
-├── preprocessing/           # Cohort/sample/network builder, ETL/cleaning & boundary tests
-├── analysis/                # Modelling & figure/diagram scripts (R for graphs when Python+R)
+├── preprocessing/           # Population/cohort/sample/network builder, ETL/cleaning & boundary tests
+├── analysis/                # Standardisation, modelling & figure/map/diagram scripts (R for figures when Python+R)
 └── outputs/                 # Derived datasets, tables, figures, diagrams & provenance
 ```
 
@@ -102,14 +102,14 @@ To keep analyses readable and avoid file sprawl, new projects use minimal cohesi
 
 | Skill | Purpose | Example Prompts That Auto-Trigger It |
 | --- | --- | --- |
-| **`epi-setup`** | Creates, lists, switches, clones, or exports portable study profiles (`sap_path`, `design`, `data_source`, optional coding system, `languages` / Python+R split, glossary, visual style, orchestration/review preferences, and optional sensitive-data mode). | *"Set up epi-stack for my survey study"*, *"Switch to the my-study profile"*, *"Turn on sensitive data mode"* |
-| **`epi-mode`** | Orchestrates SAP-driven, multi-stage, or high-complexity workflows spanning 2+ distinct stages or parallel slices. Anchors on the live user-amendable SAP and delegates disjoint work via `pstack-swarm` orchestration to `epi-worker` and `epi-verifier` sub-agents on harness-appropriate medium-tier models per [orchestration.md](./references/orchestration.md). | *"Execute this SAP across preprocessing, models, figures, and review"*, *"Amend the SAP to add age-stratified sensitivity models and rerun impacted outputs"* |
-| **`epi-cohort`** | Defines study populations, case selection, sampling frames, eligibility, and design-specific participant flow across cohorts, case-control, nested case-control, case-cohort, cross-sectional, self-controlled, target-trial, and case/qualitative designs. | *"Define a retrospective cohort with 365-day lookback"*, *"Design a nested case-control study"*, *"Plan a repeated cross-sectional prevalence study"* |
+| **`epi-setup`** | Creates, lists, switches, clones, or exports portable study profiles (`sap_path`, `design`, `data_source`, optional coding system, `languages` / Python+R split, glossary, visual style, orchestration/review preferences, and optional sensitive-data mode). | *"Set up epi-stack for my national survey study"*, *"Switch to the my-study profile"*, *"Turn on sensitive data mode"* |
+| **`epi-mode`** | Orchestrates SAP-driven, multi-stage, or high-complexity workflows spanning multiple stages or parallel slices. Grills open domain choices without guessing, anchors on the live user-amendable SAP, and delegates disjoint work via pilot-first parallel orchestration per [orchestration.md](./references/orchestration.md). | *"Execute this SAP across preprocessing, models, figures, and review"*, *"Amend the SAP to add socioeconomic equity strata and rerun impacted outputs"* |
+| **`epi-cohort`** | Defines study populations, denominators, case selection, sampling frames, eligibility, and design-specific participant flow across surveillance, surveys, cohorts, case-control, nested case-control, case-cohort, self-controlled, target-trial, and case/qualitative designs. | *"Define a retrospective cohort with 365-day lookback"*, *"Design a nested case-control study"*, *"Plan a repeated cross-sectional prevalence survey"* |
 | **`epi-code`** | Writes, refactors, tests, optimises, and debugs R, Python, SQL, Stata, or SAS pipelines (defaulting to Python for wrangling when Python + R are both used). Enforces design-specific observation keys, the 7-Rung Ladder, strict join/date/leading-zero/RNG guards, tiered testing, and 4-phase root-cause debugging. | *"Debug why my left_join duplicated rows"*, *"Refactor this Python/SQL cleaning pipeline"*, *"Write unit tests for my interval/episode collapsing function"* |
-| **`epi-graph`** | Designs, builds, validates, queries, and models epidemiological, spatial, contact-tracing, patient-facility, bipartite, and heterogeneous graphs using Neo4j/Cypher, NetworkX/igraph/rustworkx, network analytics, and leakage-free graph ML / GNN / link prediction. | *"Build a contact-tracing transmission network with temporal splits"*, *"Validate this spatial adjacency graph"*, *"Analyse a bipartite patient-facility referral network"* |
-| **`epi-analysis`** | Plans, implements, interprets, and reconciles descriptive summaries, cross-sectional prevalence, matched case-control/case-cohort, regression, mixed models, survival/competing risks, causal inference (IPTW, matching, g-methods, DAGs), clinical prediction/ML with CV, multiple imputation, complex surveys, power, and meta-analysis. | *"Fit a Fine-Gray competing risks model"*, *"Check IPTW covariate balance and ESS"*, *"Analyse this complex probability survey with domain estimation"* |
-| **`epi-viz`** | Designs, codes, and visually inspects **statistical figures** (defaulting to R `ggplot2` when Python + R are both used: KM/Aalen-Johansen CIF with risk tables, log-axis forest plots with CI arrows, Love plots, calibration & decision curves, survey prevalence plots) and **editorial HTML/SVG schematics** (CONSORT/STROBE flow diagrams, causal DAGs, case timelines, study-design timelines, data-linkage diagrams). | *"Plot a Kaplan-Meier curve with an aligned risk table"*, *"Make a publication-ready forest plot"*, *"Draw an editorial STROBE flowchart or causal DAG"* |
-| **`epi-review`** | Read-only, evidence-only adversarial audit across four configurable lenses: `spec` (SAP & spec conformance), `method` (sampling, denominator, bias & positivity), `data` (silent join/date/type/credential/disclosure bugs), and `bloat` (unneeded wrappers/packages/file sprawl). Runs locally or via parallel `epi-verifier` sub-agents. | *"Review this cohort script for immortal time bias"*, *"Audit my pipeline against the SAP for bugs and bloat"*, *"Is this case-control analysis right?"* |
+| **`epi-graph`** | Designs, builds, validates, queries, and models epidemiological, contact-tracing, transmission, spatial adjacency, patient-facility, bipartite, and heterogeneous graphs using Neo4j/Cypher, NetworkX/igraph/rustworkx, network analytics, and leakage-free graph ML / GNN / link prediction. | *"Build a contact-tracing transmission network with temporal splits"*, *"Validate this spatial adjacency graph"*, *"Analyse a bipartite patient-facility referral network"* |
+| **`epi-analysis`** | Plans, implements, interprets, and reconciles rates and direct/indirect age standardisation (ASR, SMR, SIR), surveillance and outbreak analytics, health equity stratification, complex surveys, quasi-experimental policy evaluations (ITS, DiD), case-control/case-cohort, regression, mixed models, survival/competing risks, causal inference (IPTW, matching, g-methods), prediction/ML, MI, power, and meta-analysis. | *"Compute WHO age-standardised rates and absolute/relative equity gaps"*, *"Fit an interrupted time series policy model"*, *"Check IPTW balance, weight clipping vs PS trimming, and ESS"* |
+| **`epi-viz`** | Designs, codes, and visually inspects **public health & statistical figures** (defaulting to R `ggplot2` when Python + R are both used: epidemic curves, rate-normalised choropleth maps, population age pyramids, funnel plots, survey prevalence plots, KM/Aalen-Johansen CIF with risk tables, log-axis forest plots, Love plots, calibration & decision curves) and **editorial HTML/SVG schematics** (CONSORT/STROBE flow diagrams, causal DAGs, case timelines, study-design timelines, data-linkage diagrams). | *"Plot an epidemic curve with right-truncation shading"*, *"Make an age-standardised choropleth map"*, *"Draw an editorial STROBE flowchart or causal DAG"* |
+| **`epi-review`** | Read-only, evidence-only adversarial audit across four configurable lenses: `spec` (SAP conformance & unapproved silent assumptions), `method` (sampling, denominators, standardisation, bias & positivity), `data` (silent join/date/type/credential/disclosure bugs), and `bloat` (unneeded wrappers/packages/file sprawl). Runs locally or via parallel `epi-verifier` sub-agents. | *"Review this surveillance script for denominator and age-standardisation bugs"*, *"Audit my pipeline against the SAP for bias and bloat"*, *"Is this DiD policy model right?"* |
 
 ---
 
