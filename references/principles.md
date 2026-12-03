@@ -4,49 +4,42 @@ Load only the sections cited by the active skill. Never restate this file verbat
 
 ---
 
-## §1. Spec & Ubiquitous Language First
+## §1. Statistical Analysis Plan (SAP), Domain Grilling & Ubiquitous Language First
 
-- Resolve ambiguous operational definitions before coding: read `protocol_sap_path` and repo code first, propose a recommended default for each open branch, and ask the user only what remains unresolved.
-- When extracting definitions or numbers from a local protocol, SAP, or data-dictionary PDF, verify exact page numbers, table headers, footnotes, units, and population denominators (render pages visually if text extraction garbles a table).
-- Compile settled decisions into a single spec (`cohort-spec.md` or `analysis-spec.md`) with a **Decision Log** tracking rationale and SAP deviations.
-- Enforce the study's `## Ubiquitous Language` table (column names, types, reference levels, plot colours) across SQL, R, Python, Stata, SAS, tables, and figures. Flag synonym drift immediately.
+- **SAP as sole reference point:** Anchor every project and sub-agent on one live SAP (`sap_path`, default `sap.md`, revision `SAP-v1.0`) — supplied by the analyst or compiled from their brief before parallel work. Read the SAP and existing repo code first (for PDFs, verify page, table headers, footnotes, units, and denominator; inspect the rendered page if extraction is ambiguous).
+- **Grill open domain branches without assuming:** Never silently guess unresolved operational, clinical, public-health, denominator, standard-population, eligibility, or estimand choices. Pre-answer what the SAP/code already settles, then grill remaining open branches **one at a time**, proposing a concrete recommended default for each before coding or fanning out workers.
+- **Live on-the-fly SAP augmentation:** On mid-project amendments, update `sap.md` directly — or append to a companion `sap-amendments.md` sidecar when the source SAP is a read-only Word/PDF file — logging a timestamped revision (`SAP-v1.1`, ...) in `## SAP Amendment & Decision Log` (Contract §2E), computing impacted downstream slices only, and rerunning/re-verifying only affected dependencies.
+- **Ubiquitous Language:** Enforce canonical column names, types, reference levels, and plot colours across code, tables, and figures. Flag synonym drift immediately.
 
 ## §2. The 7-Rung Decision Ladder & Safety Boundary
 
-Before adding code, abstractions, or dependencies, climb Rungs 1–7 and stop at the earliest clean fit:
-1. **Skip / Delete:** Does this helper, flag, or intermediate table need to exist? *(Before deleting an existing wrapper or validation rule, confirm what contract or edge case it protects.)*
-2. **Reuse:** Already implemented in this study repo?
-3. **Base Language:** Handled cleanly by base R / Python stdlib / standard SQL?
-4. **Native Data Verb:** Covered by native `dplyr`/`data.table`/`polars`/`pandas`/SQL window & join verbs?
-5. **Installed Package:** Solved by a dependency already in the project lockfile?
-6. **One Clear Pipeline:** Flat, readable sequence of named transforms over pass-through wrappers?
-7. **Deep Module:** When logic is genuinely complex (drug-era collapsing, person-time splitting, phenotype parsing), isolate it in one cohesive pure function with a small explicit signature.
+Climb Rungs 1–7 and stop at the earliest clean fit (before removing an existing validation or wrapper, confirm what contract or edge case it protects):
+1. **Skip / Delete** unneeded helpers, flags, or intermediate tables.
+2. **Reuse** existing study repo logic.
+3. **Base Language** (base R / Python stdlib / standard SQL).
+4. **Native Data Verb** (`dplyr` / `data.table` / `polars` / `pandas` / SQL joins & windows).
+5. **Installed Package** already in the project lockfile.
+6. **One Clear Pipeline** (flat named transforms over pass-through wrappers).
+7. **Deep Module** (one cohesive pure function with a small explicit signature for genuinely complex logic like interval/episode collapsing, person-time splitting, or phenotype/survey-weight parsing).
 
-**Safety Boundary (Never Be Lazy Here):**
-Never skip enabled sensitive-data boundaries, explicit join cardinality & unmatched-row checks, ingest date/type/ID parsing, denominator/attrition reconciliation, missingness accounting, disclosure control, or reproducible RNG seeds.
+**Safety Boundary (Never Skip):** Enabled sensitive-data access & disclosure rules, strict ingest ID/type/date/timezone parsing, join cardinality & unmatched-row checks, attrition/denominator reconciliation, missingness accounting, and reproducible RNG seeds.
 
 ## §3. Verification Iron Law & Rationalization Prevention
 
-> **IRON LAW:** No completion claim ("done", "fixed", "verified", "matches") without fresh verification evidence from the current turn. When Sensitive Data Mode is active, `[unverified – pending private real-data run]` is a valid, honest completion state — never let verification pressure trigger real-data execution.
+> **IRON LAW:** No completion claim ("done", "fixed", "verified", "matches") without fresh verification evidence from the current turn. When Sensitive Data Mode is active, `[unverified – pending private real-data run]` is a valid, honest state — **never let verification pressure trigger real-data execution**.
 
-**5-Step Verification Gate:** Identify the proving command/check → Run it fresh after the final edit → Read full output, warnings, row deltas, and exit status → Verify against the spec → Report with explicit status tags (`[verified]`, `[inferred]`, `[unverified]`).
+Run the proving check after the final edit, bundle related assertions into one reproducible pass that checks complete outputs and emits a concise summary (counts, tolerances, warnings, failures), inspect failing details within permitted scope, trace discrepancies to the first upstream divergence (never patch summary tables downstream), repair and recheck, preserve residual warnings, and label claims `[verified]`, `[inferred]`, or `[unverified – pending private real-data run]`. An exit code, visual code review, or repeatable output alone cannot establish numerical correctness.
 
 | Blocked Rationalization | Why It Fails | Required Action |
 | --- | --- | --- |
 | "Exited with code 0." | Join fan-out, UTC date shifts, `NA` coercion, and dropped levels exit 0. | Assert key uniqueness, row/NA deltas, and inspect warnings. |
-| "Checked logic by eye." | Off-by-one bounds (`<` vs `<=`) and time-zero leaks hide in clean code. | Run a synthetic boundary fixture testing the exact cutoff. |
-| "`ggsave()` / `savefig()` succeeded." | Clipped text, overlapping labels, truncated CIs, and wrong N save cleanly. | Visually inspect rendered PNG + verify vector font embedding (for publication figures). |
+| "Checked logic by eye." | Off-by-one bounds (`<` vs `<=`) and time-zero leaks hide in clean code. | Exercise exact temporal/eligibility boundaries on synthetic fixtures. |
+| "`ggsave()` / `savefig()` succeeded." | Clipped text, overlapping labels, truncated CIs, and wrong N save cleanly. | Visually inspect rendered PNG + verify vector font embedding (publication figures). |
 | "N changed slightly, probably missing data." | Unchecked joins silently duplicate rows and bias rates/SEs. | Assert join cardinality & unmatched rows; reconcile every row. |
-| "Add `na.rm = TRUE` / drop NAs." | Masks upstream coding errors or creates silent complete-case bias. | Trace root cause upstream and handle per the analysis spec. |
+| "Add `na.rm = TRUE` / drop NAs." | Masks upstream coding errors or creates silent complete-case bias. | Trace root cause upstream and handle per the SAP. |
 
-## §4. Scientific Rigour, Minimal Layout & Conciseness
+## §4. Scientific Rigour, Minimal Layout & Delivery
 
-- **Minimal Files, Polyglot Split & Dedicated Directories:** Keep studies flat and easy to read. For new projects, pre-organise into 4 dedicated directories (`inputs/` read-only raw data & code lists, `preprocessing/` cohort definition, cleaning & boundary tests, `analysis/` modelling, figure & diagram scripts, `outputs/` derived datasets, tables, figures, diagrams & provenance) — or honour an existing repo's established layout. When the user uses **both Python and R**, default to **Python** for data wrangling/ETL and **R** for graphs/figures (exchanging clean Parquet/CSV tables in `outputs/`). Prefer one cohesive script per stage over fragmented wrapper files or deep folder trees; never leave stray artifacts (e.g. `Rplots.pdf`).
-- **Raw-Data Immutability:** Never overwrite raw or source extracts in `inputs/`; write derived datasets and outputs strictly to `outputs/`.
-- **Explain the Number:** Reconcile every reported N, event count, rate, estimate, and performance metric back to the cohort attrition table and verify scale, reference level, and marginal vs. conditional meaning.
-- **Model the Domain:** Encode eligibility rules, code lists, and state transitions in declarative tables/schemas rather than scattered nested conditionals.
-- **Boundary Discipline:** Parse dates (explicit timezone), leading-zero codes/IDs, factor reference levels, and keys strictly at ingest; keep downstream transforms pure.
-- **Fix Root Causes:** Trace count/estimate discrepancies to the first upstream divergence and repair there; never patch summary tables downstream.
-- **Build the Lever:** Ship reusable QA/attrition/validation scripts (e.g., `pointblank` in R, `pandera` in Python) so the analyst can rerun exact invariants reliably.
-- **Evidence-Only Review & Context Discipline:** Keep bulky reads/multi-lens audits in sub-agents; surface only evidence-backed findings with exact `file:line` or scratch repro output.
-- **Concise Operational Replies:** Lead with the result, drop filler recaps, and keep commands, paths, units, exact measures, caveats, and uncertainty intact. Use full, clear prose for questions, methodological decisions, and stakeholder summaries.
+- **Minimal Layout & Polyglot Split:** Keep raw extracts immutable in `inputs/`. For new projects use `sap.md` + 4 directories (`inputs/`, `preprocessing/`, `analysis/`, `outputs/`) with one cohesive script per stage (or honour an existing repo layout); avoid stray files (e.g. `Rplots.pdf`). When both Python and R are used, default to **Python** for preprocessing/wrangling and **R** for charts and statistical figures, exchanging clean Parquet/CSV tables in `outputs/`.
+- **Explain the Number & Domain Discipline:** Reconcile every reported N, event count, rate, estimate, and metric to the source population, sampling unit, denominator, scale, reference direction, and marginal vs conditional meaning. Encode eligibility rules and transitions declaratively, parse boundaries at ingest, and ship rerunnable QA (`pointblank` / `pandera` or compact assertion scripts).
+- **Evidence-Only Delivery:** Cite exact `file:line` or reproduction output in reviews, delegate bulky audits under `orchestration.md` when authorised, report each result once with uncertainty/warnings/provenance, and never echo whole generated scripts or output tables back just to confirm they exist. Expand full prose for methodological decisions and stakeholder summaries.
